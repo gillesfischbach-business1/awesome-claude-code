@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KI-Kreativstudio Gratis-Tools</title>
+<meta name="claude:search" content="Arbeitsplatz für 16 kostenlose KI-Kreativtools in acht Kategorien: 3D, Video, Musik, Stimme, Bild erstellen, Bild bearbeiten, Chat und Transkription. In der Werkstatt chattet man mit Claude (auch mit eigenen Quellen, Songtexten, Storyboards), lässt Texte vorlesen, diktiert und wertet Transkripte aus, bearbeitet Bilder mit Text und Formaten, lässt Bilder in Prompts übersetzen und betrachtet 3D-Modelle. Open-Source-Modelle laufen offline im Browser: Whisper tippt Audio- und Videodateien ab, MODNet entfernt Hintergründe, Swin2SR vergrößert Bilder, Depth Anything macht aus Fotos 3D-Reliefs. Dazu Tool-Bibliothek mit Status und Notizen, Prompt-Baukasten, Workflows und Ersparnisrechner im ruhigen Zeitungslayout auf rosa Grund.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool, calm and exact, for a beginner
+   IDEA the tool directory page of a newspaper's tech supplement, with clippable workbench
+   PICTURE the live tool library itself, eight category columns of cards with status
+   COLOUR pale pink ground, ink, teal for action, claret for the saving figure
+   TYPE Libre Franklin 800 display + Libre Franklin text
+   LAYOUT title left with savings and progress right; tabs; library grid; phone stacks */
+:root{color-scheme:light;--bg:#ffe3dc;--ink:#1a1817;--mut:#5e534f;--pan:#fff6f2;--line:#e6bfb4;--teal:#0d7680;--cla:#990f3d;--on:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#1c1512;--ink:#f3e9e4;--mut:#b7a9a3;--pan:#271e1a;--line:#463631;--teal:#3fb3bd;--cla:#ef6c93;--on:#10181a}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1c1512;--ink:#f3e9e4;--mut:#b7a9a3;--pan:#271e1a;--line:#463631;--teal:#3fb3bd;--cla:#ef6c93;--on:#10181a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;letter-spacing:-.02em;font-weight:800;margin:0 0 10px;text-wrap:balance}
+h2{font-size:24px;line-height:1.15;margin:0 0 6px;font-weight:800;letter-spacing:-.01em}
+h3{font-size:17px;margin:0;font-weight:700}
+p{margin:0 0 10px}
+a{color:var(--teal)}
+.top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:end;border-bottom:2px solid var(--ink);padding-bottom:20px}
+.lede{color:var(--mut);max-width:62ch}
+.note{font-size:14px;color:var(--mut);border-left:3px solid var(--cla);padding-left:10px;margin-top:12px;max-width:70ch}.note summary{font-size:14px;color:var(--ink);font-weight:600;min-height:32px}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.kpi{background:var(--pan);border:1px solid var(--line);padding:14px}
+.kpi b{display:block;font-size:clamp(28px,4vw,40px);line-height:1;font-weight:800;white-space:nowrap}
+.kpi span{font-size:13px;color:var(--mut)}
+.kpi.sav b{color:var(--cla)}
+.meter{height:8px;background:var(--line);margin-top:8px}.meter i{display:block;height:100%;background:var(--teal)}
+nav{display:flex;gap:4px;margin:18px 0 0;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
+nav a{flex:none;white-space:nowrap;padding:11px 14px;text-decoration:none;color:var(--ink);font-weight:600;border-bottom:3px solid transparent;margin-bottom:-1px}
+nav a[aria-current=page]{border-color:var(--teal);color:var(--teal)}
+.view{display:none;padding-top:22px}.view.on{display:block}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+input,select,textarea,button{font:inherit;font-size:16px;color:var(--ink)}
+input[type=search],input[type=text],select,textarea{background:var(--pan);border:1px solid var(--line);padding:10px 12px;min-height:44px}
+textarea{width:100%;min-height:96px;resize:vertical}
+button,.btn{min-height:44px;padding:8px 14px;border:1px solid var(--ink);background:transparent;cursor:pointer;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button.pri,.btn.pri{background:var(--teal);border-color:var(--teal);color:var(--on)}
+button:disabled{opacity:.45;cursor:not-allowed}button:disabled:hover{background:transparent}button.pri:disabled:hover{background:var(--teal);filter:none}
+button:hover{background:color-mix(in srgb,var(--teal) 12%,transparent)}button.pri:hover{filter:brightness(1.1);background:var(--teal)}
+:focus-visible{outline:3px solid var(--cla);outline-offset:2px}
+.chip{min-height:40px;padding:6px 12px;border:1px solid var(--line);background:var(--pan);font-weight:500;font-size:15px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.card{background:var(--pan);border:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:8px}
+.card header{display:flex;justify-content:space-between;gap:8px;align-items:start}
+.cat{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:6px}
+.star{border:0;min-height:40px;min-width:40px;padding:0;justify-content:center;font-size:22px;color:var(--mut)}
+.star[aria-pressed=true]{color:var(--cla)}
+.lim{font-size:14px;background:color-mix(in srgb,var(--teal) 10%,transparent);padding:6px 8px}
+.rep{font-size:14px;color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:flex;border:1px solid var(--line)}.seg button{border:0;min-height:40px;font-size:14px;padding:6px 10px;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--teal);color:var(--on)}
+details summary{cursor:pointer;font-size:14px;color:var(--mut);min-height:32px}
+.empty{padding:30px;text-align:center;color:var(--mut);border:1px dashed var(--line)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:start}
+.form{display:grid;gap:12px}
+.form label{display:grid;gap:4px;font-weight:600;font-size:15px}
+.out{background:var(--pan);border:1px solid var(--line);padding:16px;position:sticky;top:12px}
+.out pre{white-space:pre-wrap;font:15px/1.6 ui-monospace,Menlo,monospace;margin:0 0 12px;min-height:120px;overflow-wrap:anywhere}
+.tips{font-size:14px;color:var(--mut);margin:10px 0 0;padding-left:18px}
+.wf{background:var(--pan);border:1px solid var(--line);padding:16px;margin-bottom:14px}
+.wf ol{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px}
+.wf li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;border-top:1px solid var(--line);padding-top:8px}
+.wf li.done span{text-decoration:line-through;color:var(--mut)}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--teal)}
+.pill{font-size:13px;border:1px solid var(--line);padding:2px 8px;white-space:nowrap}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:14px;color:var(--mut);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.big{font-size:clamp(40px,7vw,72px);font-weight:800;line-height:1;color:var(--cla);white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.scroll{overflow-x:auto}
+.here{font-size:13px;font-weight:600;color:var(--teal);display:flex;gap:6px;align-items:center}
+.here::before{content:"";width:8px;height:8px;background:var(--teal);border-radius:50%}
+.stick{position:sticky;top:12px}
+.wsp{display:none}.wsp.on{display:block}
+.panel{background:var(--pan);border:1px solid var(--line);padding:16px}
+.cap{font-size:14px;color:var(--cla);margin:8px 0}
+.log{display:grid;gap:10px;max-height:min(60vh,560px);overflow-y:auto;padding:4px 2px 4px 0}
+.msg{padding:12px 14px;border:1px solid var(--line);max-width:92%}
+.msg.u{justify-self:end;background:color-mix(in srgb,var(--teal) 12%,var(--pan))}
+.msg.a{justify-self:start;background:var(--bg)}
+.msg .t{white-space:pre-wrap;overflow-wrap:anywhere}
+.msg .row button{min-height:34px;padding:4px 10px;font-size:14px}
+.mic[aria-pressed=true]{background:var(--cla);border-color:var(--cla);color:var(--on)}
+.stage{background:repeating-conic-gradient(color-mix(in srgb,var(--ink) 8%,transparent) 0 25%,transparent 0 50%) 0 0/20px 20px;border:1px solid var(--line);display:grid;place-items:center;min-height:300px;padding:10px}
+.stage canvas{max-width:100%;max-height:62vh;height:auto}
+.sl{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.2em;gap:8px;align-items:center;font-size:15px}
+.sl output{text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{accent-color:var(--teal);width:100%;min-height:32px}
+input[type=file]{font-size:15px;max-width:100%}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip-path:inset(50%)}
+.fpick{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-weight:400}
+.fpick .btn{cursor:pointer}.fpick .fname{font-size:14px;color:var(--mut);overflow-wrap:anywhere}
+.vh:focus-visible+.fpick .btn{outline:3px solid var(--cla);outline-offset:2px}
+.drop{display:grid;place-items:center;min-height:200px;border:2px dashed var(--teal);background:color-mix(in srgb,var(--teal) 6%,var(--pan));text-align:center;font-weight:600;padding:20px;cursor:pointer}
+.drop.over{background:color-mix(in srgb,var(--teal) 18%,var(--pan))}
+.wsg{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-bottom:8px}
+.wsg>span{font-size:13px;color:var(--mut);font-weight:600;min-width:11.5em}
+details summary{min-height:40px;display:flex;align-items:center}
+.v3{position:relative;height:min(62vh,520px);border:1px solid var(--line);background:var(--bg)}
+.v3 canvas{position:absolute;inset:0;width:100%!important;height:100%!important}
+.v3 .ph{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);text-align:center;padding:20px}
+.res{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border:1px solid var(--line);padding:12px;min-height:80px;margin:10px 0}
+.prog{height:8px;background:var(--line);margin:4px 0}.prog i{display:block;height:100%;width:0;background:var(--teal);transition:width .2s}
+.oss{border:1px solid var(--line);background:var(--pan);padding:14px;display:grid;gap:8px}
+.badge{font-size:12px;font-weight:700;color:var(--on);background:var(--teal);padding:2px 8px;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.prog i{transition:none}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:800px){.top,.two{grid-template-columns:minmax(0,1fr)}.out,.stick{position:static}}
+@media(max-width:600px){.wsg>span{min-width:0;flex:1 0 100%}nav a{padding:10px 9px;font-size:15px}table{font-size:14px}th,td{padding:8px 4px}}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>KI-Kreativstudio: 16 Gratis-Tools an einem Arbeitsplatz</h1>
+      <p class="lede">Finde das passende Gratis-Tool, arbeite direkt hier in der Werkstatt, auch offline mit Open-Source-KI, und sieh, wie viel Abo-Geld du sparst.</p>
+      <details class="note"><summary>Woher stammt die Auswahl?</summary>Grundlage ist ein Instagram-Beitrag über 16 kostenlose KI-Tools in acht Kategorien. Die Tool-Namen auf den Slides waren nicht auslesbar, deshalb ist dies eine eigene Auswahl bewährter Gratis-Tools für genau diese Kategorien. Gratis-Kontingente ändern sich oft: Prüfe sie vor der Nutzung. Der Startstand ist ein Beispiel, mit „Zurücksetzen“ unter „Daten“ leerst du ihn. Dein Fortschritt bleibt in diesem Browser gespeichert.</details>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><b id="kTried">0/16</b><span>Tools ausprobiert</span><div class="meter"><i id="kBar" style="width:0"></i></div></div>
+      <div class="kpi sav"><b id="kSave">0 €</b><span>Ersparnis pro Jahr</span></div>
+    </div>
+  </div>
+  <nav id="nav" aria-label="Bereiche">
+    <a href="#bibliothek">Bibliothek</a><a href="#werkstatt">Werkstatt</a><a href="#prompts">Prompt-Baukasten</a><a href="#workflows">Workflows</a><a href="#ersparnis">Ersparnis</a><a href="#daten">Daten</a>
+  </nav>
+
+  <section class="view" id="v-bibliothek">
+    <div class="bar">
+      <input type="search" id="q" placeholder="Suchen, z. B. Untertitel, Logo, Song" aria-label="Tools durchsuchen" style="flex:1 1 240px">
+      <select id="fStatus" aria-label="Nach Status filtern"><option value="">Alle Status</option><option value="neu">Neu</option><option value="probiert">Ausprobiert</option><option value="aktiv">Im Einsatz</option><option value="fav">Nur Favoriten</option></select>
+    </div>
+    <div class="bar" id="cats" role="group" aria-label="Kategorien"></div>
+    <div class="grid" id="lib"></div>
+  </section>
+
+  <section class="view" id="v-werkstatt">
+    <h2>Werkstatt: direkt hier arbeiten</h2>
+    <p class="rep">Diese Werkzeuge laufen auf dieser Seite, ohne Konto bei einem anderen Anbieter. Video, Song und echtes KI-Bild entstehen weiter in den Tools selbst: Hier bereitest du sie vor und bearbeitest das Ergebnis.</p>
+    <div id="wsTabs" role="group" aria-label="Werkzeuge" style="margin:14px 0 18px"></div>
+
+    <div class="wsp" id="ws-chat">
+      <div class="two">
+        <div class="panel">
+          <div class="form" style="margin-bottom:12px"><label>Modus<select id="cMode"></select></label><p class="rep" id="cHint" style="margin:0"></p></div>
+          <div class="log" id="cLog" aria-live="polite"></div>
+          <p class="cap" id="cCap" hidden></p>
+          <label for="cIn" style="font-weight:600;display:block;margin:12px 0 4px">Deine Nachricht</label>
+          <textarea id="cIn" rows="3" placeholder="Frag etwas oder beschreibe deine Aufgabe. Strg+Enter sendet."></textarea>
+          <div class="row" style="margin-top:8px"><button class="pri" id="cSend">Senden</button><button class="mic" id="cMic" aria-pressed="false" hidden>Diktieren</button><button id="cStop" hidden>Stopp</button><button id="cNew">Neues Gespräch</button></div>
+        </div>
+        <div class="form">
+          <label>Quellen, Notizen oder Transkript (optional)<textarea id="cSrc" rows="7" placeholder="Text hier einfügen. Claude nutzt ihn als Grundlage, wie bei NotebookLM."></textarea></label>
+          <label>Oder Textdatei laden (.txt, .md, .srt, .csv)<input type="file" id="cFile" accept=".txt,.md,.srt,.vtt,.csv,text/*"></label>
+          <p class="rep" id="cSrcInfo"></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="wsp" id="ws-voice">
+      <div class="two">
+        <div class="form">
+          <label>Text zum Vorlesen<textarea id="vText" rows="9">Willkommen zu meinem neuen Video. Heute zeige ich dir drei kostenlose KI-Tools, mit denen du in zehn Minuten ein ganzes Reel baust.</textarea></label>
+          <label class="row" style="display:flex;font-weight:500"><input type="checkbox" id="vDia"> Dialog: Zeilen wie „Anna: …“ und „Ben: …“ bekommen eigene Stimmen</label>
+        </div>
+        <div class="panel form">
+          <label>Stimme<select id="vVoice"><option value="">Standard</option><option value="buttery">Warm (buttery)</option><option value="airy">Leicht (airy)</option><option value="glassy">Klar (glassy)</option><option value="rounded">Rund (rounded)</option></select></label>
+          <div class="sl"><span>Tempo</span><input type="range" id="vRate" min="0.7" max="1.5" step="0.05" value="1"><output id="vRateO">1,00</output></div>
+          <div class="row"><button class="pri" id="vPlay">Vorlesen</button><button id="vPause">Pause</button><button id="vStop">Stopp</button></div>
+          <p class="rep" id="vState">Bereit.</p>
+          <p class="cap" id="vCap" hidden></p>
+          <p class="rep">Die Stimme ist zum Anhören und Testen von Texten. Als MP3 speichern geht hier nicht: Dafür den fertigen Text in ElevenLabs oder Chatterbox einfügen.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="wsp" id="ws-trans">
+      <div class="two">
+        <div class="form">
+          <div class="oss">
+            <div class="row" style="justify-content:space-between"><h3>Audio- oder Videodatei abtippen</h3><span class="badge">Open Source · offline</span></div>
+            <p class="rep" style="margin:0" data-mneed></p><p class="rep" style="margin:0">Whisper läuft komplett in deinem Browser, die Datei verlässt deinen Rechner nicht. Rechne mit etwa 1 Minute Rechenzeit für 3 bis 5 Minuten Audio.</p>
+            <div class="row"><input type="file" id="aFile" accept="audio/*,video/*,.mp3,.m4a,.wav,.mp4,.webm,.ogg" aria-label="Audio- oder Videodatei"><select id="aLang" aria-label="Sprache der Aufnahme"><option value="german">Deutsch</option><option value="english">Englisch</option><option value="french">Französisch</option><option value="italian">Italienisch</option><option value="spanish">Spanisch</option><option value="">Automatisch erkennen</option></select></div>
+            <div class="row"><button class="pri" id="aGo">Abtippen</button><button id="aSrt" disabled>Untertitel (SRT) speichern</button></div>
+            <div class="prog" id="aProg" hidden><i></i></div><p class="rep" id="aMsg" style="margin:0"></p>
+          </div>
+          <div class="row"><button class="mic" id="tMic" aria-pressed="false">Aufnahme starten</button><span class="rep" id="tState">Sprich, der Text erscheint live.</span></div>
+          <p class="cap" id="tCap" hidden></p>
+          <p class="rep" id="tLive" style="min-height:1.5em;font-style:italic"></p>
+          <label>Transkript (bearbeitbar)<textarea id="tText" rows="10" placeholder="Hier erscheint dein diktierter Text. Du kannst auch ein Transkript aus TurboScribe oder Buzz einfügen."></textarea></label>
+          <label>Transkript-Datei laden<input type="file" id="tFile" accept=".txt,.md,.srt,.vtt,text/*"></label>
+          <div class="row"><button id="tCopy">Kopieren</button><button id="tSave">Als .txt speichern</button><button id="tClear">Leeren</button></div>
+        </div>
+        <div class="panel">
+          <h3>Mit Claude weiterverarbeiten</h3>
+          <div class="row" style="margin-top:10px" id="tActs"></div>
+          <div class="res" id="tRes" aria-live="polite">Wähle oben, was aus dem Transkript werden soll.</div>
+          <div class="row"><button id="tResCopy">Ergebnis kopieren</button><button id="tResSave">Ergebnis speichern</button><button id="tResChat">Im Chat weiterarbeiten</button></div>
+          <p class="rep" style="margin-top:10px">Diese Weiterverarbeitung nutzt Claude. Das Abtippen links ist komplett Open Source und offline.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="wsp" id="ws-img">
+      <div class="two">
+        <div class="stick">
+          <div class="stage" id="iStage"><p class="rep" id="iPh">Bild hierher ziehen oder unten auswählen.</p><canvas id="iCv" hidden></canvas></div>
+          <div class="row" style="margin-top:10px"><input type="file" id="iFile" accept="image/png,image/jpeg,image/webp,image/gif" aria-label="Bild auswählen"><button id="iDemo">Beispielbild</button></div>
+        </div>
+        <div class="panel form">
+          <div class="oss">
+            <div class="row" style="justify-content:space-between"><h3>KI-Werkzeuge</h3><span class="badge">Open Source · offline</span></div>
+            <p class="rep" style="margin:0" data-mneed></p><div class="row"><button class="pri" id="iMatte">Hintergrund entfernen</button><button id="iUp">KI-Vergrößern 2×</button><button id="iUndo" disabled>Original zurück</button></div>
+            <div class="prog" id="iProg" hidden><i></i></div><p class="rep" id="iMsg" style="margin:0">MODNet stellt Personen frei (ca. 7 MB), Swin2SR schärft beim Vergrößern (ca. 7 MB, je nach Rechner 30 Sekunden bis 2 Minuten). Beides rechnet in deinem Browser. Gedacht für kleine Bilder bis 640 Pixel, z. B. Logos und Web-Grafiken.</p>
+          </div>
+          <label>Format<select id="iFmt"><option value="0">Original</option><option value="1">1:1 Quadrat (Feed)</option><option value="0.8">4:5 Hochformat (Feed)</option><option value="0.5625">9:16 Story, Reel</option><option value="1.7778">16:9 YouTube-Thumbnail</option></select></label>
+          <div class="sl"><span>Helligkeit</span><input type="range" id="iB" min="50" max="150" value="100"><output id="iBo">100</output></div>
+          <div class="sl"><span>Kontrast</span><input type="range" id="iC" min="50" max="150" value="100"><output id="iCo">100</output></div>
+          <div class="sl"><span>Sättigung</span><input type="range" id="iS" min="0" max="200" value="100"><output id="iSo">100</output></div>
+          <div class="sl"><span>Weichzeichnen</span><input type="range" id="iBl" min="0" max="10" value="0"><output id="iBlo">0</output></div>
+          <label>Text im Bild<input type="text" id="iTxt" placeholder="z. B. 3 GRATIS KI-TOOLS"></label>
+          <div class="row"><select id="iPos" aria-label="Textposition"><option value="b">Text unten</option><option value="m">Text mittig</option><option value="t">Text oben</option></select><input type="color" id="iCol" value="#ffffff" aria-label="Textfarbe" style="width:54px;height:44px;padding:2px"><div class="sl" style="flex:1 1 180px;grid-template-columns:3.5em minmax(0,1fr) 2.6em"><span>Größe</span><input type="range" id="iTs" min="4" max="20" value="9"><output id="iTso">9</output></div></div>
+          <label>Ausgabegröße<select id="iSc"><option value="1">Original</option><option value="2">2-fach vergrößert</option><option value="0.5">Halb so groß (kleinere Datei)</option></select></label>
+          <div class="row"><button class="pri" id="iPng">Als PNG speichern</button><button id="iJpg">Als JPG speichern</button><button id="iReset">Regler zurücksetzen</button></div>
+          <p class="rep">„Ausgabegröße“ vergrößert einfach. Für echte KI-Schärfe nimm „KI-Vergrößern 2×“ oben. Freigestellte Bilder als PNG speichern, damit der Hintergrund durchsichtig bleibt.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="wsp" id="ws-vision">
+      <div class="two">
+        <div class="panel form">
+          <p class="rep" style="margin:0">Lade ein Bild hoch, das dir gefällt. Claude beschreibt es und schreibt dir einen Prompt, mit dem du etwas Ähnliches in Gemini, Ideogram oder Kling erzeugst.</p>
+          <label>Bild<input type="file" id="xFile" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+          <img id="xPrev" alt="Vorschau des gewählten Bildes" hidden style="max-height:280px;object-fit:contain;border:1px solid var(--line)">
+          <label>Ziel<select id="xGoal"><option value="bild">Prompt für ein ähnliches Bild (Gemini, Ideogram)</option><option value="video">Prompt, um dieses Bild zu animieren (Kling, Wan)</option><option value="3d">Tipps für ein 3D-Modell daraus (Hunyuan3D)</option><option value="alt">Bildbeschreibung und Alt-Text für Social Media</option></select></label>
+          <div class="row"><button class="pri" id="xGo">Analysieren</button></div>
+          <p class="cap" id="xCap" hidden></p>
+        </div>
+        <div class="panel"><h3>Ergebnis</h3><div class="res" id="xRes" aria-live="polite">Noch nichts analysiert.</div><div class="row"><button id="xCopy">Kopieren</button><button id="xToPrompt">In Sammlung speichern</button></div></div>
+      </div>
+    </div>
+
+    <div class="wsp" id="ws-3d">
+      <div class="two">
+        <div class="v3" id="dBox"><div class="ph" id="dPh">Lade ein Foto für ein 3D-Relief oder ein 3D-Modell (.glb oder .obj), z. B. deinen Download aus Hunyuan3D. Ziehen dreht, Mausrad oder zwei Finger zoomen.</div></div>
+        <div class="panel form">
+          <div class="oss">
+            <div class="row" style="justify-content:space-between"><h3>Foto zu 3D-Relief</h3><span class="badge">Open Source · offline</span></div>
+            <p class="rep" style="margin:0" data-mneed></p><p class="rep" style="margin:0">Depth Anything schätzt die Tiefe deines Fotos und formt daraus ein 3D-Relief (Modell ca. 28 MB).</p>
+            <label>Foto<input type="file" id="dPhoto" accept="image/png,image/jpeg,image/webp"></label>
+            <div class="sl"><span>Tiefe</span><input type="range" id="dDepth" min="0" max="100" value="35"><output id="dDepthO">35</output></div>
+            <div class="prog" id="dProg" hidden><i></i></div><p class="rep" id="dMsg" style="margin:0"></p>
+          </div>
+          <label>3D-Datei<input type="file" id="dFile" accept=".glb,.obj"></label>
+          <div class="row"><button id="dDemo">Beispielobjekt</button><button id="dRot" aria-pressed="true">Drehen an</button></div>
+          <label>Hintergrund<select id="dBg"><option value="">Seitenfarbe</option><option value="#ffffff">Weiß</option><option value="#111111">Schwarz</option><option value="#0d7680">Petrol</option></select></label>
+          <div class="row"><button class="pri" id="dShot">Ansicht als PNG speichern</button></div>
+          <p class="rep" id="dInfo">Gut für Produktansichten und um ein Modell vor dem 3D-Druck zu prüfen.</p>
+        </div>
+      </div>
+    </div>
+    <div class="wsp" id="ws-models">
+      <div id="mLocal" hidden>
+        <h3 style="font-size:20px">Open-Source-Modelle laden sich selbst</h3>
+        <p style="margin-top:8px">In dieser Fassung musst du nichts einrichten. Jedes Werkzeug lädt sein Modell beim ersten Benutzen von Hugging Face. Danach bleibt es in deinem Browser gespeichert und läuft offline. Deine Texte, Bilder und Aufnahmen verlassen deinen Rechner nie.</p>
+        <div class="two">
+          <div class="panel form">
+            <label>Spracherkennung (Whisper)<select id="mAsr"><option value="base">Empfohlen: Whisper Base (ca. 77 MB)</option><option value="tiny">Schneller: Whisper Tiny (ca. 41 MB)</option></select></label>
+            <label>Sprachmodell für Chat und Texte<select id="mLlm"><option value="large">Empfohlen: Gemma 3 1B (ca. 1 GB)</option><option value="small">Kleiner: Qwen 2.5 0,5B (ca. 0,5 GB)</option></select></label>
+            <p class="rep" style="margin:0">Gemma 3 schreibt deutlich besseres Deutsch, Qwen ist kleiner und schneller geladen.</p><p class="rep" id="mGpu" style="margin:0"></p>
+            <div class="row"><button class="pri" id="mPre">Sprachmodell jetzt vorladen</button><button id="mDel">Geladene Modelle löschen</button></div>
+            <div class="prog" id="mProg" hidden><i></i></div><p class="rep" id="mLMsg" aria-live="polite" style="margin:0"></p>
+          </div>
+          <div class="scroll"><table class="stack"><thead><tr><th>Modell</th><th>Wofür</th><th class="n">Größe</th><th>Lizenz</th></tr></thead><tbody>
+            <tr><td><b>Gemma 3 1B oder Qwen 2.5 0,5B</b></td><td>Chat, Texte, Transkript weiterverarbeiten, Prompts verbessern</td><td class="n">0,5 bis 1 GB</td><td>Gemma-Nutzungsbedingungen / Apache 2.0</td></tr>
+            <tr><td><b>SmolVLM 256M</b></td><td>Bild zu Prompt (sieht sich das Bild an, das Sprachmodell schreibt daraus den Prompt)</td><td class="n">ca. 180 MB</td><td>Apache 2.0</td></tr>
+            <tr><td><b>Whisper</b></td><td>Diktat und Audio abtippen</td><td class="n">41 bis 77 MB</td><td>MIT</td></tr>
+            <tr><td><b>MODNet</b></td><td>Hintergrund entfernen</td><td class="n">ca. 7 MB</td><td>Apache 2.0</td></tr>
+            <tr><td><b>Swin2SR 2×</b></td><td>KI-Vergrößern</td><td class="n">ca. 7 MB</td><td>Apache 2.0</td></tr>
+            <tr><td><b>Depth Anything Small</b></td><td>Foto zu 3D-Relief</td><td class="n">ca. 28 MB</td><td>Apache 2.0</td></tr>
+            <tr><td><b>Stimmen deines Systems</b></td><td>Vorlesen</td><td class="n">schon da</td><td>Teil deines Browsers</td></tr>
+          </tbody></table></div>
+        </div>
+      </div>
+      <div class="two" id="mManual">
+        <div>
+          <h3 style="font-size:20px">Open-Source-Modelle einmalig einrichten</h3>
+          <p style="margin-top:8px">Die KI-Modelle für Abtippen, Hintergrund entfernen, Vergrößern und Foto zu 3D sind Open Source und kostenlos. Die Seite darf sie aus Sicherheitsgründen nicht selbst aus dem Internet laden. Deshalb holst du sie einmal selbst:</p>
+          <ol style="padding-left:20px">
+            <li>Bei jedem Modell unten auf „Herunterladen“ klicken. Die Datei landet in deinem Download-Ordner.</li>
+            <li>Alle Dateien auf einmal in das Feld rechts ziehen oder dort auswählen. Die Seite erkennt jede Datei an ihrer Größe, der Dateiname ist egal.</li>
+            <li>Fertig. Die Modelle bleiben in diesem Browser gespeichert, alles läuft ab jetzt offline.</li>
+          </ol>
+          <div class="scroll"><table class="stack"><thead><tr><th>Modell</th><th>Wofür</th><th class="n">Größe</th><th>Status</th><th></th></tr></thead><tbody id="mT"></tbody></table></div>
+        </div>
+        <div class="panel form">
+          <label for="mFile" class="drop" id="mDrop">Heruntergeladene .onnx-Dateien hierher ziehen<br>oder hier klicken zum Auswählen</label>
+          <input type="file" id="mFile" accept=".onnx" multiple class="vh">
+          <p class="rep" id="mMsg" aria-live="polite"></p>
+          <div class="row"><button id="mClear">Gespeicherte Modelle löschen</button></div>
+          <p class="rep" id="mGh"><b>Ohne Einrichten:</b> Die <a href="https://gillesfischbach-business1.github.io/awesome-claude-code/ki-studio/" target="_blank" rel="noopener">GitHub-Fassung des KI-Studios</a> lädt alle Modelle automatisch und hat zusätzlich einen freien KI-Chat, der ohne Claude-Konto läuft.</p>
+          <p class="rep">Benötigter Platz: ca. 82 MB, nur auf deinem Gerät. Quelle der Dateien ist jeweils das offizielle Modell auf Hugging Face. Lizenzen: Whisper MIT, MODNet, Swin2SR und Depth Anything Small Apache 2.0.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="wsp" id="ws-oss">
+      <p style="max-width:75ch">Bilder, Videos und Musik zu erzeugen braucht Modelle mit mehreren Gigabyte und eine starke Grafikkarte. Das passt nicht in eine Webseite. Es gibt zwei kostenlose Open-Source-Wege: online in einer Gratis-Demo auf Hugging Face oder lokal auf deinem eigenen Rechner.</p>
+      <div class="scroll"><table class="stack"><thead><tr><th>Aufgabe</th><th>Gratis online testen</th><th>Lokal installieren (über Pinokio)</th><th>Lizenz</th></tr></thead><tbody id="ossT"></tbody></table></div>
+      <div class="two" style="margin-top:20px">
+        <div class="panel"><h3>Lokal mit Pinokio: so geht's</h3>
+          <ol style="padding-left:20px;margin:10px 0 0">
+            <li>Pinokio herunterladen: <a href="https://pinokio.co" target="_blank" rel="noopener">pinokio.co</a> (kostenlos, Windows, Mac, Linux).</li>
+            <li>Installieren und öffnen, dann auf „Discover“ klicken.</li>
+            <li>Ein Programm aus der Tabelle suchen (z. B. ComfyUI, Wan2GP, ACE-Step) und „Download“ klicken. Pinokio installiert alles automatisch.</li>
+            <li>Auf „Start“ klicken. Das Programm öffnet sich im Browser, du arbeitest dort ohne Internet und ohne Kosten.</li>
+          </ol>
+          <p class="rep" style="margin-top:10px">Voraussetzung: am besten eine NVIDIA-Grafikkarte mit mindestens 8 GB Speicher oder ein Mac mit M1 bis M4 und 16 GB RAM, dazu 30 bis 100 GB freier Speicherplatz. Ohne starke Grafikkarte nimm die Online-Demos.</p>
+        </div>
+        <div class="panel"><h3>Gut zu wissen zu den Online-Demos</h3>
+          <ul style="padding-left:20px;margin:10px 0 0">
+            <li>Die Demos laufen auf Hugging Face. Ohne Konto gibt es ein kleines Tageskontingent, mit kostenlosem Konto mehr.</li>
+            <li>Bei vielen Nutzern entsteht eine Warteschlange. Später erneut versuchen hilft.</li>
+            <li>Lies die Lizenz: MusicGen ist zum Beispiel nicht für kommerzielle Nutzung freigegeben.</li>
+            <li>Die Prompts dafür baust du im Prompt-Baukasten oder im Claude-Chat dieser Seite.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-prompts">
+    <div class="two">
+      <div>
+        <h2>Prompt-Baukasten</h2>
+        <p class="rep">Wähle ein Tool, fülle die Felder aus und kopiere den fertigen Prompt. Bild-, Video-, Musik- und 3D-Tools verstehen Englisch meist besser.</p>
+        <div class="form">
+          <label>Tool<select id="pTool"></select></label>
+          <div class="row"><span style="font-weight:600;font-size:15px">Sprache</span><div class="seg" id="pLang"><button data-l="en" aria-pressed="true">Englisch</button><button data-l="de" aria-pressed="false">Deutsch</button></div></div>
+          <div class="form" id="pFields"></div>
+        </div>
+      </div>
+      <div class="out">
+        <h3 id="pTitle">Dein Prompt</h3>
+        <pre id="pOut"></pre>
+        <div class="row"><button class="pri" id="pCopy">Prompt kopieren</button><button id="pAi">Mit Claude verbessern</button><button id="pSave">In Sammlung speichern</button><a class="btn" id="pOpen" href="#" target="_blank" rel="noopener">Tool öffnen</a></div>
+        <ul class="tips" id="pTips"></ul>
+        <details style="margin-top:14px" open><summary>Gespeicherte Prompts (<span id="pCount">0</span>)</summary><div id="pSaved"></div></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-workflows">
+    <h2>Workflows: mehrere Tools hintereinander</h2>
+    <p class="rep">Jeder Ablauf verbindet Gratis-Tools zu einem fertigen Ergebnis. Hake die Schritte ab, dein Stand wird gespeichert.</p>
+    <div id="wfs" style="margin-top:14px"></div>
+    <div class="wf">
+      <h3>Eigenen Workflow anlegen</h3>
+      <div class="form" style="margin-top:10px">
+        <label>Name<input type="text" id="wName" placeholder="z. B. Instagram-Reel für mein Produkt"></label>
+        <div class="row"><select id="wTool" aria-label="Tool für Schritt"></select><input type="text" id="wTask" placeholder="Was passiert in diesem Schritt?" aria-label="Aufgabe des Schritts" style="flex:1 1 200px"><button id="wAdd">Schritt hinzufügen</button></div>
+        <ol id="wDraft" style="margin:0;padding-left:22px"></ol>
+        <div><button class="pri" id="wSave">Workflow speichern</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-ersparnis">
+    <div class="two">
+      <div>
+        <h2>Welche Abos ersetzt du?</h2>
+        <p class="rep">Hake an, was du bisher bezahlst oder bezahlen würdest. Preise sind ungefähre Einstiegspreise pro Monat, Stand Ende 2026.</p>
+        <div class="scroll"><table><thead><tr><th></th><th>Bezahl-Abo</th><th>Ersetzt durch</th><th class="n">€/Monat</th></tr></thead><tbody id="subs"></tbody></table></div>
+      </div>
+      <div class="out">
+        <h3>Deine Ersparnis</h3>
+        <div class="big" id="sYear">0 €</div>
+        <p class="rep" style="margin-top:8px">pro Jahr, das sind <b id="sMonth">0 €</b> im Monat.</p>
+        <div id="sBars" style="display:grid;gap:8px;margin-top:14px"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-daten">
+    <h2>Daten sichern und übertragen</h2>
+    <p class="rep">Sichere deinen Stand als Datei oder kopiere ihn als Text. Auf einem anderen Gerät lädst du ihn wieder hinein. Die Open-Source-Modelle sind nicht enthalten, die richtest du dort neu ein.</p>
+    <div class="form" style="max-width:820px">
+      <label>Dein Stand (JSON)<textarea id="dOut" readonly rows="6"></textarea></label>
+      <div class="row"><button class="pri" id="dFileSave">Als Datei speichern</button><button id="dCopy">Als Text kopieren</button></div>
+      <label>Gesicherte Datei laden<input type="file" id="dFileIn" accept=".json,application/json"></label>
+      <label>Oder Stand als Text einfügen<textarea id="dIn" rows="5" placeholder="Kopierten Stand hier einfügen"></textarea></label>
+      <div class="row"><button id="dLoad">Übernehmen</button><button id="dReset">Alles zurücksetzen</button><span id="dMsg" class="rep"></span></div>
+    </div>
+  </section>
+</div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const CATS=[["3d","3D-Welten & Objekte","#0d7680"],["video","Video","#990f3d"],["musik","Musik","#b5651d"],["stimme","Stimme","#6a4c93"],["bild","Bild erstellen","#2e7d4f"],["edit","Bild bearbeiten","#4a6fa5"],["chat","Chat & Recherche","#5e534f"],["trans","Transkription","#a0522d"]];
+const TOOLS=[
+{id:"marble",n:"Marble (World Labs)",c:"3d",u:"https://marble.worldlabs.ai",d:"Erzeugt begehbare 3D-Welten aus einem Text oder einem Foto.",lim:"Gratis-Plan mit wenigen Welten pro Monat",rep:"Ersetzt teure 3D-Umgebungs-Software",k:"3d welt szene umgebung raum"},
+{id:"hunyuan",n:"Hunyuan3D",c:"3d",u:"https://3d.hunyuan.tencent.com",d:"Macht aus einem Bild ein texturiertes 3D-Objekt zum Download (z. B. für 3D-Druck oder Spiele).",lim:"Open Source, online mit Tageskontingent",rep:"Ersetzt Meshy Pro",k:"3d objekt modell druck figur"},
+{id:"kling",n:"Kling AI",c:"video",u:"https://klingai.com",d:"Erstellt kurze Videos aus Text oder lässt ein Standbild lebendig werden.",lim:"Tägliche Gratis-Credits, mit Wasserzeichen",rep:"Ersetzt Runway Standard",k:"video clip animation reel bewegung"},
+{id:"wan",n:"Wan (Alibaba)",c:"video",u:"https://wan.video",d:"Video-Generator, auch als Open-Source-Modell für den eigenen Rechner.",lim:"Gratis-Credits online, lokal unbegrenzt",rep:"Ersetzt Runway Standard",k:"video open source clip"},
+{id:"suno",n:"Suno",c:"musik",u:"https://suno.com",d:"Komplette Songs mit Gesang aus einer kurzen Beschreibung oder eigenem Text.",lim:"Täglich Credits für ca. 10 Songs, nicht kommerziell",rep:"Ersetzt Suno Pro bzw. Stock-Musik",k:"musik song lied gesang jingle"},
+{id:"acestep",n:"ACE-Step",c:"musik",u:"https://github.com/ace-step/ACE-Step",d:"Open-Source-Musikmodell, auch als Online-Demo auf Hugging Face.",lim:"Open Source, kostenlos",rep:"Ersetzt Stock-Musik-Abos",k:"musik open source instrumental"},
+{id:"eleven",n:"ElevenLabs",c:"stimme",u:"https://elevenlabs.io",d:"Natürliche Sprachausgabe in vielen Sprachen, Stimmen-Bibliothek, Soundeffekte.",lim:"ca. 10.000 Zeichen pro Monat, mit Namensnennung",rep:"Ersetzt ElevenLabs Starter",k:"stimme sprecher voiceover vorlesen tts"},
+{id:"chatter",n:"Chatterbox",c:"stimme",u:"https://github.com/resemble-ai/chatterbox",d:"Open-Source-Sprachausgabe mit Stimmklon aus wenigen Sekunden Aufnahme.",lim:"Open Source, unbegrenzt (Demo online)",rep:"Ersetzt bezahltes Voice-Cloning",k:"stimme klonen voice clone tts"},
+{id:"gemini",n:"Gemini (Nano Banana)",c:"bild",u:"https://gemini.google.com",d:"Erstellt Bilder und verändert Fotos per Textanweisung, hält Personen gleich.",lim:"Tageskontingent im Gratis-Konto",rep:"Ersetzt Midjourney Basic",k:"bild foto erstellen grafik"},
+{id:"ideogram",n:"Ideogram",c:"bild",u:"https://ideogram.ai",d:"Stark bei Text im Bild: Logos, Poster, Zitatkarten, Thumbnails.",lim:"Wöchentliche Gratis-Credits, Bilder öffentlich",rep:"Ersetzt Midjourney Basic",k:"bild logo poster text thumbnail"},
+{id:"photopea",n:"Photopea",c:"edit",u:"https://www.photopea.com",d:"Photoshop-ähnlicher Editor im Browser, öffnet PSD-Dateien, mit KI-Füllung.",lim:"Kostenlos mit Werbung",rep:"Ersetzt Adobe Photoshop",k:"bearbeiten retusche ebenen psd freistellen"},
+{id:"upscayl",n:"Upscayl",c:"edit",u:"https://upscayl.org",d:"Vergrößert Bilder per KI auf bis zu 4-fache Auflösung, offline am PC.",lim:"Open Source, unbegrenzt",rep:"Ersetzt bezahlte Upscaler",k:"hochskalieren upscale schärfen auflösung"},
+{id:"claude",n:"Claude",c:"chat",u:"https://claude.ai",d:"Schreibt Skripte, Texte und Ideen, liest lange Dokumente und baut kleine Apps.",lim:"Gratis-Plan mit Tageslimit",rep:"Ersetzt ChatGPT Plus",k:"chat text skript ideen schreiben"},
+{id:"notebooklm",n:"NotebookLM",c:"chat",u:"https://notebooklm.google.com",d:"Chat mit deinen eigenen Quellen (PDF, Videos, Webseiten), erstellt Audio-Zusammenfassungen.",lim:"Kostenlos mit Google-Konto",rep:"Ersetzt Recherche-Abos",k:"recherche quellen pdf zusammenfassung podcast"},
+{id:"turbo",n:"TurboScribe",c:"trans",u:"https://turboscribe.ai",d:"Wandelt Audio und Video in Text um, mit Sprechererkennung und Untertiteln.",lim:"3 Dateien pro Tag, je bis 30 Minuten",rep:"Ersetzt Otter Pro",k:"transkript untertitel audio text interview"},
+{id:"buzz",n:"Buzz",c:"trans",u:"https://github.com/chidiwilliams/buzz",d:"Whisper als Desktop-App: transkribiert lange Aufnahmen offline und privat.",lim:"Open Source, unbegrenzt",rep:"Ersetzt Otter Pro",k:"transkript offline whisper lang privat"}];
+const SUBS=[["mj","Midjourney Basic",10,"Gemini, Ideogram"],["ps","Adobe Photoshop",24,"Photopea, Upscayl"],["rw","Runway Standard",14,"Kling, Wan"],["su","Suno Pro",10,"Suno Gratis, ACE-Step"],["el","ElevenLabs Starter",5,"ElevenLabs Gratis, Chatterbox"],["gp","ChatGPT Plus",23,"Claude, NotebookLM"],["ot","Otter Pro",16,"TurboScribe, Buzz"],["me","Meshy Pro",19,"Hunyuan3D, Marble"]];
+const F={
+"3d":[["motiv","Motiv","a cozy wooden cabin"],["stil","Stil","stylized, low poly"],["umg","Umgebung","snowy pine forest at dusk"],["licht","Licht","warm window glow"]],
+video:[["szene","Szene","a barista pours latte art"],["kamera","Kamerabewegung","slow push-in"],["stim","Stimmung","warm, cinematic"],["dauer","Dauer","5 seconds"]],
+musik:[["genre","Genre","indie pop"],["stim","Stimmung","hopeful, summery"],["inst","Instrumente","acoustic guitar, soft drums"],["thema","Thema oder Text","a road trip with friends"],["tempo","Tempo","110 bpm"]],
+stimme:[["text","Text","Willkommen zu meinem neuen Video."],["lage","Stimmlage","warm female voice"],["emo","Emotion","friendly, upbeat"],["tempo","Tempo","medium"]],
+bild:[["motiv","Motiv","a red bicycle leaning on a yellow wall"],["stil","Stil","editorial photo"],["licht","Licht","golden hour"],["format","Format","4:5 portrait"],["txt","Text im Bild",""]],
+edit:[["auf","Aufgabe","remove the background"],["det","Details","keep soft shadows, export as PNG"]],
+chat:[["rolle","Rolle","erfahrener YouTube-Skriptautor"],["auf","Aufgabe","Schreibe ein 60-Sekunden-Skript"],["kon","Kontext","Thema: 3 Gratis-KI-Tools für Einsteiger"],["form","Format","Hook, 3 Punkte, Call to Action"]],
+trans:[["spr","Sprache der Aufnahme","Deutsch"],["ziel","Ziel","Zusammenfassung mit Kapiteln und Zeitstempeln"]]};
+const B={
+"3d":{en:v=>`${v.motiv}, ${v.stil} style, set in ${v.umg}, ${v.licht}, clean topology, detailed textures`,de:v=>`${v.motiv}, Stil: ${v.stil}, Umgebung: ${v.umg}, Licht: ${v.licht}, saubere Geometrie, detaillierte Texturen`},
+video:{en:v=>`${v.szene}. Camera: ${v.kamera}. Mood: ${v.stim}. Duration: ${v.dauer}. Smooth motion, natural physics, no text.`,de:v=>`${v.szene}. Kamera: ${v.kamera}. Stimmung: ${v.stim}. Länge: ${v.dauer}. Flüssige Bewegung, natürliche Physik, kein Text.`},
+musik:{en:v=>`${v.genre}, ${v.stim}, ${v.inst}, ${v.tempo}. Song about ${v.thema}.`,de:v=>`${v.genre}, ${v.stim}, ${v.inst}, ${v.tempo}. Song über ${v.thema}.`},
+stimme:{en:v=>`Voice: ${v.lage}, ${v.emo}, ${v.tempo} pace.\n\nText:\n${v.text}`,de:v=>`Stimme: ${v.lage}, ${v.emo}, Tempo ${v.tempo}.\n\nText:\n${v.text}`},
+bild:{en:v=>`${v.motiv}, ${v.stil}, ${v.licht} lighting, ${v.format}${v.txt?`, with the text "${v.txt}" in bold clean letters`:""}, high detail`,de:v=>`${v.motiv}, ${v.stil}, Licht: ${v.licht}, Format ${v.format}${v.txt?`, mit dem Text „${v.txt}“ in klaren Buchstaben`:""}, hohe Detailtiefe`},
+edit:{en:v=>`Edit this image: ${v.auf}. ${v.det}. Change nothing else.`,de:v=>`Bearbeite dieses Bild: ${v.auf}. ${v.det}. Verändere sonst nichts.`},
+chat:{en:v=>`Act as ${v.rolle}. Task: ${v.auf}. Context: ${v.kon}. Format: ${v.form}. Ask me questions first if anything is unclear.`,de:v=>`Du bist ${v.rolle}. Aufgabe: ${v.auf}. Kontext: ${v.kon}. Format: ${v.form}. Stelle mir zuerst Fragen, falls etwas unklar ist.`},
+trans:{en:v=>`Here is a transcript (${v.spr}). Create: ${v.ziel}. Keep speaker names, fix obvious transcription errors.`,de:v=>`Hier ist ein Transkript (${v.spr}). Erstelle daraus: ${v.ziel}. Behalte die Sprechernamen und korrigiere offensichtliche Erkennungsfehler.`}};
+const TIPS={"3d":["Für Objekte: ein Foto mit freigestelltem Motiv und neutralem Hintergrund liefert die besten Modelle.","Exportiere als GLB für Web und Spiele, als STL für den 3D-Druck."],video:["Beschreibe eine Handlung pro Clip, nicht eine ganze Geschichte.","Bild-zu-Video ist zuverlässiger: erst das Standbild bauen, dann animieren."],musik:["Eigene Songtexte in [Verse] und [Chorus] gliedern.","Im Gratis-Plan keine kommerzielle Nutzung: für Werbung Lizenz prüfen."],stimme:["Satzzeichen steuern Pausen: Komma kurz, Punkt länger.","Nur deine eigene Stimme klonen oder eine mit schriftlicher Erlaubnis."],bild:["Wichtiges zuerst: Motiv, dann Stil, dann Licht.","Text im Bild kurz halten, höchstens 3 bis 5 Wörter."],edit:["In Photopea: Bild öffnen, dann Auswahl > Motiv wählen zum Freistellen.","Vor dem Hochskalieren leicht entrauschen."],chat:["Gib Beispiele, wie das Ergebnis aussehen soll.","Lass dir mehrere Varianten geben und wähle aus."],trans:["Erst transkribieren, dann den Text in den Chat geben.","Bei vertraulichen Aufnahmen Buzz nehmen: alles bleibt auf deinem Rechner."]};
+const WFS=[
+{id:"mv",n:"Musikvideo für einen eigenen Song",s:[["claude","Songtext schreiben lassen"],["suno","Song generieren"],["gemini","4 Standbilder für Strophe und Refrain"],["kling","Standbilder zu Clips animieren"],["photopea","Thumbnail mit Titel gestalten"]]},
+{id:"ex",n:"Erklärvideo mit Sprecher",s:[["claude","60-Sekunden-Skript schreiben"],["eleven","Sprecherstimme erzeugen"],["ideogram","Grafiken mit Stichworten"],["wan","B-Roll-Clips erstellen"],["turbo","Untertitel aus dem fertigen Video"]]},
+{id:"pc",n:"Aus einem Podcast 5 Social-Posts machen",s:[["turbo","Folge transkribieren"],["notebooklm","Kernaussagen mit Zitaten finden"],["claude","5 Posts im eigenen Stil schreiben"],["ideogram","Zitatkarten gestalten"]]},
+{id:"3d",n:"3D-Produktszene",s:[["gemini","Produktfoto auf neutralem Grund"],["upscayl","Foto hochskalieren"],["hunyuan","3D-Modell aus dem Foto"],["marble","Passende 3D-Umgebung bauen"]]}];
+
+const USE={claude:["chat","frei","Chat mit Claude"],notebooklm:["chat","quellen","Chat mit deinen Quellen"],suno:["chat","song","Songtext und Style-Prompt schreiben"],acestep:["chat","song","Songtext und Style-Prompt schreiben"],kling:["chat","story","Storyboard mit Video-Prompts"],wan:["chat","story","Storyboard mit Video-Prompts"],eleven:["voice","","Text vorlesen lassen"],chatter:["voice","","Text vorlesen lassen"],turbo:["trans","","Audio-Dateien abtippen (Whisper, offline)"],buzz:["trans","","Audio-Dateien abtippen (Whisper, offline)"],photopea:["img","","Bild-Editor mit Hintergrund-Entfernung"],upscayl:["img","","KI-Vergrößern 2× (offline)"],gemini:["vision","","Bild analysieren, Prompt erhalten"],ideogram:["img","","Thumbnail und Zitatkarte mit Text"],hunyuan:["3d","","Foto zu 3D-Relief (offline)"],marble:["3d","","3D-Modelle ansehen"]};
+const KEY="kistudio.v1";
+const SAMPLE={st:{claude:"aktiv",gemini:"probiert",suno:"probiert",photopea:"aktiv"},fav:{suno:1,claude:1},notes:{suno:"Refrain mit [Chorus] markieren klappt gut."},wf:{mv:{0:1,1:1}},subs:{mj:1,gp:1,ps:1},prompts:[],custom:[],cat:"",lang:"en",ptool:"gemini"};
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+if(!S||typeof S!=="object")S=JSON.parse(JSON.stringify(SAMPLE));
+for(const k of ["st","fav","notes","wf","subs"])if(!S[k]||typeof S[k]!=="object")S[k]={};
+if(!Array.isArray(S.prompts))S.prompts=[];if(!Array.isArray(S.custom))S.custom=[];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const T=id=>TOOLS.find(t=>t.id===id);
+const C=id=>CATS.find(c=>c[0]===id);
+const eur=n=>n.toLocaleString("de-DE")+" €";
+let tt;const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),1800)};
+const copy=(txt,msg)=>{try{navigator.clipboard.writeText(txt).then(()=>toast(msg),()=>toast("Kopieren nicht erlaubt: Text markieren und kopieren"))}catch(e){toast("Kopieren nicht erlaubt: Text markieren und kopieren")}};
+
+function kpis(){
+  const n=TOOLS.filter(t=>S.st[t.id]==="probiert"||S.st[t.id]==="aktiv").length;
+  $("kTried").textContent=n+"/16";$("kBar").style.width=(n/16*100)+"%";
+  const m=SUBS.filter(s=>S.subs[s[0]]).reduce((a,s)=>a+s[2],0);
+  $("kSave").textContent=eur(m*12);
+}
+function lib(){
+  $("cats").innerHTML=`<button class="chip" data-c="" aria-pressed="${!S.cat}">Alle 16</button>`+CATS.map(c=>`<button class="chip" data-c="${c[0]}" aria-pressed="${S.cat===c[0]}"><span class="dot" style="background:${c[2]}"></span> ${c[1]}</button>`).join("");
+  const q=$("q").value.trim().toLowerCase(),fs=$("fStatus").value;
+  const list=TOOLS.filter(t=>(!S.cat||t.c===S.cat)&&(!q||(t.n+" "+t.d+" "+t.k).toLowerCase().includes(q))&&(!fs||(fs==="fav"?S.fav[t.id]:(S.st[t.id]||"neu")===fs)));
+  $("lib").innerHTML=list.length?list.map(t=>{const c=C(t.c),st=S.st[t.id]||"neu";return `<article class="card">
+<header><div><div class="cat"><span class="dot" style="background:${c[2]}"></span>${c[1]}</div><h3>${t.n}</h3></div><button class="star" data-fav="${t.id}" aria-pressed="${!!S.fav[t.id]}" aria-label="Favorit ${t.n}">${S.fav[t.id]?"★":"☆"}</button></header>
+<p style="margin:0">${t.d}</p>${USE[t.id]?`<div class="here">Hier: ${USE[t.id][2]}</div>`:""}<div class="lim">Gratis: ${t.lim}</div><div class="rep">${t.rep}</div>
+<div class="seg" role="group" aria-label="Status">${[["neu","Neu"],["probiert","Ausprobiert"],["aktiv","Im Einsatz"]].map(o=>`<button data-st="${t.id}" data-v="${o[0]}" aria-pressed="${st===o[0]}">${o[1]}</button>`).join("")}</div>
+<details${S.notes[t.id]?" open":""}><summary>Notiz</summary><textarea data-note="${t.id}" rows="2" aria-label="Notiz zu ${t.n}" placeholder="Was hat funktioniert?">${esc(S.notes[t.id])}</textarea></details>
+<div class="row" style="margin-top:auto">${USE[t.id]?`<button class="pri" data-use="${t.id}">Hier nutzen</button>`:""}<a class="btn" href="${t.u}" target="_blank" rel="noopener">Tool öffnen</a><button data-prompt="${t.id}">Prompt bauen</button></div></article>`}).join(""):`<div class="empty">Kein Tool passt zu dieser Suche. Versuch ein anderes Stichwort oder „Alle 16“.</div>`;
+}
+$("cats").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;S.cat=b.dataset.c;save();lib()});
+$("q").addEventListener("input",lib);$("fStatus").addEventListener("change",lib);
+$("lib").addEventListener("click",e=>{const f=e.target.closest("[data-fav]"),s=e.target.closest("[data-st]"),p=e.target.closest("[data-prompt]");
+  if(f){S.fav[f.dataset.fav]?delete S.fav[f.dataset.fav]:S.fav[f.dataset.fav]=1;save();lib()}
+  if(s){S.st[s.dataset.st]=s.dataset.v;save();lib();kpis()}
+  if(p){S.ptool=p.dataset.prompt;save();location.hash="prompts"}
+  const u=e.target.closest("[data-use]");if(u){const m=USE[u.dataset.use];wsOpen(m[0],m[1]);location.hash="werkstatt"}});
+$("lib").addEventListener("input",e=>{const n=e.target.dataset.note;if(n){S.notes[n]=e.target.value;if(!S.notes[n])delete S.notes[n];save()}});
+
+const V=()=>(S.pv&&typeof S.pv==="object")?S.pv:(S.pv={});
+function pFields(){
+  const t=T(S.ptool)||TOOLS[0];S.ptool=t.id;
+  $("pTool").value=t.id;$("pOpen").href=t.u;$("pTitle").textContent="Prompt für "+t.n;
+  $("pFields").innerHTML=F[t.c].map(f=>`<label>${f[1]}${f[0]==="text"?`<textarea id="pf-${f[0]}" data-f="${f[0]}" rows="3">${esc(V()[t.c+f[0]]??f[2])}</textarea>`:`<input type="text" id="pf-${f[0]}" data-f="${f[0]}" value="${esc(V()[t.c+f[0]]??f[2])}">`}</label>`).join("");
+  $("pTips").innerHTML=TIPS[t.c].map(x=>`<li>${x}</li>`).join("");
+  document.querySelectorAll("#pLang button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===S.lang));
+  pBuild();
+}
+function pBuild(){const t=T(S.ptool),v={};F[t.c].forEach(f=>{const el=$("pf-"+f[0]);v[f[0]]=(el?el.value:f[2]).trim()||"…"});if(t.c==="bild"&&v.txt==="…")v.txt="";$("pOut").textContent=B[t.c][S.lang==="de"?"de":"en"](v)}
+function pList(){$("pCount").textContent=S.prompts.length;$("pSaved").innerHTML=S.prompts.length?S.prompts.map((p,i)=>`<div style="border-top:1px solid var(--line);padding:8px 0"><div class="rep">${esc(p.tool)} · ${esc(p.date)}</div><div style="overflow-wrap:anywhere;font-size:15px">${esc(p.text)}</div><div class="row" style="margin-top:6px"><button data-pc="${i}">Kopieren</button><button data-pd="${i}">Löschen</button></div></div>`).join(""):`<p class="rep" style="margin:8px 0 0">Noch nichts gespeichert.</p>`}
+$("pTool").innerHTML=CATS.map(c=>`<optgroup label="${c[1]}">${TOOLS.filter(t=>t.c===c[0]).map(t=>`<option value="${t.id}">${t.n}</option>`).join("")}</optgroup>`).join("");
+$("pTool").addEventListener("change",e=>{S.ptool=e.target.value;save();pFields()});
+$("pLang").addEventListener("click",e=>{const b=e.target.closest("[data-l]");if(!b)return;S.lang=b.dataset.l;save();pFields()});
+$("pFields").addEventListener("input",e=>{const f=e.target.dataset.f;if(f){V()[T(S.ptool).c+f]=e.target.value;save();pBuild()}});
+$("pCopy").addEventListener("click",()=>copy($("pOut").textContent,"Prompt kopiert"));
+$("pSave").addEventListener("click",()=>{const d=new Date();S.prompts.unshift({tool:T(S.ptool).n,text:$("pOut").textContent,date:d.toLocaleDateString("de-DE")+" "+d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})});save();pList();toast("Gespeichert")});
+$("pSaved").addEventListener("click",e=>{const c=e.target.dataset.pc,d=e.target.dataset.pd;if(c!==undefined)copy(S.prompts[c].text,"Prompt kopiert");if(d!==undefined){S.prompts.splice(d,1);save();pList()}});
+
+let draft=[];
+function wfs(){
+  const all=WFS.concat(S.custom);
+  $("wfs").innerHTML=all.map(w=>{const done=w.s.filter((_,i)=>S.wf[w.id]?.[i]).length;return `<div class="wf"><div class="row" style="justify-content:space-between"><h3>${esc(w.n)}</h3><div class="row"><span class="pill">${done} von ${w.s.length} erledigt</span>${w.own?`<button data-wdel="${esc(w.id)}">Löschen</button>`:""}<button data-wres="${esc(w.id)}">Neu starten</button></div></div><div class="meter"><i style="width:${done/w.s.length*100}%"></i></div>
+<ol>${w.s.map((s,i)=>{const t=T(s[0]),ok=S.wf[w.id]?.[i];return `<li class="${ok?"done":""}"><input type="checkbox" id="w-${esc(w.id)}-${i}" data-w="${esc(w.id)}" data-i="${i}" ${ok?"checked":""}><label for="w-${esc(w.id)}-${i}"><b>${i+1}. ${t?t.n:""}</b> <span>${esc(s[1])}</span></label>${t?`<a href="${t.u}" target="_blank" rel="noopener" class="pill">öffnen</a>`:"<span></span>"}</li>`}).join("")}</ol></div>`}).join("");
+}
+$("wfs").addEventListener("change",e=>{const w=e.target.dataset.w;if(!w)return;S.wf[w]=S.wf[w]||{};S.wf[w][e.target.dataset.i]=e.target.checked?1:0;save();wfs()});
+$("wfs").addEventListener("click",e=>{const r=e.target.dataset.wres,d=e.target.dataset.wdel;if(r){delete S.wf[r];save();wfs()}if(d){S.custom=S.custom.filter(w=>w.id!==d);delete S.wf[d];save();wfs();toast("Workflow gelöscht")}});
+$("wTool").innerHTML=TOOLS.map(t=>`<option value="${t.id}">${t.n}</option>`).join("");
+const dr=()=>{$("wDraft").innerHTML=draft.map((s,i)=>`<li>${T(s[0]).n}: ${esc(s[1])} <button data-dd="${i}" style="min-height:32px;padding:2px 8px">entfernen</button></li>`).join("")};
+$("wDraft").addEventListener("click",e=>{const i=e.target.dataset.dd;if(i!==undefined){draft.splice(i,1);dr()}});
+$("wAdd").addEventListener("click",()=>{const task=$("wTask").value.trim();if(!task){toast("Bitte eine Aufgabe eintragen");return}draft.push([$("wTool").value,task]);$("wTask").value="";dr()});
+$("wSave").addEventListener("click",()=>{const n=$("wName").value.trim();if(!n||!draft.length){toast("Name und mindestens einen Schritt angeben");return}S.custom.push({id:"c"+Date.now(),n,s:draft,own:1});draft=[];$("wName").value="";dr();save();wfs();toast("Workflow gespeichert")});
+
+function subs(){
+  $("subs").innerHTML=SUBS.map(s=>`<tr><td><input type="checkbox" id="s-${s[0]}" data-s="${s[0]}" ${S.subs[s[0]]?"checked":""} aria-label="${s[1]}"></td><td><label for="s-${s[0]}">${s[1]}</label></td><td>${s[3]}</td><td class="n">${s[2]} €</td></tr>`).join("");
+  const on=SUBS.filter(s=>S.subs[s[0]]),m=on.reduce((a,s)=>a+s[2],0),mx=Math.max(...SUBS.map(s=>s[2]));
+  $("sMonth").textContent=eur(m);$("sYear").textContent=eur(m*12);
+  $("sBars").innerHTML=on.length?on.map(s=>`<div><div class="row" style="justify-content:space-between;font-size:14px"><span>${s[1]}</span><b style="white-space:nowrap">${eur(s[2]*12)}/Jahr</b></div><div class="meter"><i style="width:${s[2]/mx*100}%;background:var(--cla)"></i></div></div>`).join(""):`<p class="rep">Hake links ein Abo an.</p>`;
+  kpis();
+}
+$("subs").addEventListener("change",e=>{const k=e.target.dataset.s;if(!k)return;e.target.checked?S.subs[k]=1:delete S.subs[k];save();subs()});
+
+const dOut=()=>{$("dOut").value=JSON.stringify(S)};
+$("dCopy").addEventListener("click",()=>{dOut();copy($("dOut").value,"Stand kopiert")});
+$("dFileSave").addEventListener("click",()=>{dOut();const d=new Date(),p=n=>String(n).padStart(2,"0");dl(`ki-studio-stand-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.json`,$("dOut").value)});
+$("dFileIn").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{$("dIn").value=await readText(f);$("dLoad").click()}catch(err){$("dMsg").textContent="Datei konnte nicht gelesen werden."}e.target.value=""});
+$("dLoad").addEventListener("click",()=>{try{const n=JSON.parse($("dIn").value);if(!n||typeof n!=="object"||!n.st)throw 0;S=Object.assign(JSON.parse(JSON.stringify(SAMPLE)),{st:{},fav:{},notes:{},wf:{},subs:{}},n);save();all();$("dMsg").textContent="Stand übernommen."}catch(e){$("dMsg").textContent="Das ist kein gültiger Stand. Bitte den kompletten kopierten Text einfügen."}});
+let armed=false;
+$("dReset").addEventListener("click",e=>{if(!armed){armed=true;e.target.textContent="Wirklich alles löschen?";setTimeout(()=>{armed=false;e.target.textContent="Alles zurücksetzen"},4000);return}armed=false;e.target.textContent="Alles zurücksetzen";S={st:{},fav:{},notes:{},wf:{},subs:{},prompts:[],custom:[],cat:"",lang:"en",ptool:"gemini"};save();all();$("dMsg").textContent="Alles zurückgesetzt."});
+
+/* ---------- Werkstatt ---------- */
+const LOCAL=!(window.claude&&typeof window.claude.use==="function");
+const AIN=LOCAL?"Die KI":"Claude",SRCMAX=LOCAL?6000:80000;
+const NA=LOCAL?"In diesem Browser nicht verfügbar. Nimm am besten einen aktuellen Chrome oder Edge.":"In dieser Ansicht nicht verfügbar. Öffne die Seite angemeldet in claude.ai (am besten in Chrome oder der Claude-App).";
+const cap={};
+const errMsg=e=>({not_granted:"Zugriff abgelehnt. Du kannst ihn in den Einstellungen der Seite wieder erlauben.",rate_limited:"Gerade zu viele Anfragen. Bitte eine Minute warten.",unavailable:NA,busy:"Gerade läuft ein Diktat. Erst stoppen."}[e&&e.code]||(e&&e.message)||"Unbekannter Fehler.");
+async function ask(input,opts){const s=cap.sample;if(!s)throw{code:"unavailable"};return s(input,Object.assign({cache:false},opts||{}))}
+async function dl(name,data){const d=cap.downloads;if(!d){toast("Speichern ist in dieser Ansicht nicht möglich");return}try{await d.save({filename:name,data});toast("Gespeichert")}catch(e){if(e&&e.code==="declined")return;toast(e&&e.code==="rate_limited"?"Bitte kurz warten und erneut versuchen":"Speichern nicht möglich")}}
+const readText=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result));r.onerror=no;r.readAsText(f)});
+
+const WSG=[[LOCAL?"KI-Assistent":"Mit Claude",[["chat",LOCAL?"KI-Chat":"Claude-Chat"],["voice","Vorlesen"],["vision","Bild zu Prompt"]]],["Offline-Werkzeuge",[["trans","Diktat & Transkript"],["img","Bild-Editor"],["3d","3D-Viewer"]]],["Open Source",[["models","Modelle einrichten"],["oss","Bild, Video, Musik erzeugen"]]]];
+const WS=WSG.flatMap(g=>g[1]);
+let wsCur=WS.some(w=>w[0]===S.ws)?S.ws:"chat";
+function wsTabs(){$("wsTabs").innerHTML=WSG.map(g=>`<div class="wsg"><span>${g[0]}</span>${g[1].map(w=>`<button class="chip" data-ws="${w[0]}" aria-pressed="${w[0]===wsCur}">${w[1]}</button>`).join("")}</div>`).join("");WS.forEach(w=>$("ws-"+w[0]).classList.toggle("on",w[0]===wsCur))}
+function wsOpen(k,mode){wsCur=k;S.ws=k;save();wsTabs();if(k==="chat"&&mode){$("cMode").value=mode;cHint()}if(k==="3d")d3init()}
+$("wsTabs").addEventListener("click",e=>{const b=e.target.closest("[data-ws]");if(b)wsOpen(b.dataset.ws)});
+
+function capUI(){
+  const s=cap.sample,t=cap.tts,d=cap.dictation;
+  for(const [id,v] of [["cCap",s],["xCap",s],["vCap",t]]){const el=$(id);el.hidden=v!==null;el.textContent=NA}
+  document.querySelectorAll("[data-ai]").forEach(b=>b.disabled=s===null);
+  $("cMic").hidden=!d;
+  if(d===null){$("tCap").hidden=false;$("tCap").textContent=LOCAL?"Dein Browser erlaubt hier keine Mikrofonaufnahme. Eine Audiodatei abtippen oder ein Transkript einfügen geht trotzdem.":"Diktieren geht nur in Chrome, Edge oder der Claude-Desktop-App. Ein fertiges Transkript kannst du trotzdem einfügen.";$("tMic").disabled=true}
+  else if(d){$("tCap").hidden=true;$("tMic").disabled=false}
+}
+["cSend","tActs","xGo","pAi"].forEach(id=>$(id).setAttribute("data-ai",""));
+
+/* Chat */
+const MODES={
+frei:["Freier Chat","Du bist ein geduldiger Helfer für Einsteiger, die mit kostenlosen KI-Kreativtools arbeiten. Antworte auf Deutsch, kurz, klar und in einfachen Worten. Erkläre Fachbegriffe, wenn du sie benutzt.","Für alles: Fragen, Ideen, Texte, Erklärungen zu den Tools."],
+quellen:["Chat mit Quellen (wie NotebookLM)","Beantworte Fragen ausschließlich anhand der QUELLEN. Zitiere die passende Stelle kurz in Anführungszeichen. Steht etwas nicht in den Quellen, sag das ehrlich. Antworte auf Deutsch.","Füge rechts deine Texte ein oder lade eine Datei, dann stelle Fragen dazu."],
+song:["Songtext für Suno","Du schreibst Songs für den KI-Musikgenerator Suno. Liefere immer: 1) Titel. 2) Style-Prompt auf Englisch, höchstens 200 Zeichen (Genre, Stimmung, Instrumente, Stimme, Tempo). 3) Den Songtext mit den Markierungen [Intro], [Verse], [Chorus], [Bridge], [Outro]. Kurze, singbare Zeilen. Fehlen Thema oder Sprache, frag kurz nach.","Nenne Thema, Sprache und Stimmung. Text und Style-Prompt kopierst du in Suno (Modus „Custom“)."],
+story:["Storyboard für Kling oder Wan","Du erstellst Storyboards für KI-Videotools wie Kling oder Wan. Liefere 4 bis 8 Shots. Pro Shot: Nummer, Dauer (5 oder 10 Sekunden), was man sieht (ein Satz auf Deutsch) und einen Video-Prompt auf Englisch mit genau einer Handlung, Kamerabewegung, Licht und Stil. Beschreibe Figuren und Stil in allen Shots gleich, damit die Clips zusammenpassen.","Beschreibe Idee, Länge und Stil deines Videos. Jeden Shot-Prompt kopierst du einzeln ins Video-Tool."],
+skript:["Skript für Reel oder YouTube","Du schreibst Video-Skripte in gesprochener, lockerer Sprache. Aufbau: Hook mit höchstens 2 Sätzen (nie mit „Willkommen“ beginnen), Hauptteil in kurzen Absätzen, ein Satz Call to Action. Keine Regieanweisungen. Antworte auf Deutsch, außer es wird anders gewünscht.","Nenne Thema und Länge, z. B. 60 Sekunden. Das Skript kannst du danach unter „Vorlesen“ anhören."],
+posts:["Social-Media-Posts","Du schreibst Social-Media-Posts. Pro Post: starke erste Zeile, kurzer Text, 3 bis 5 passende Hashtags, höchstens zwei Emojis. Antworte auf Deutsch.","Nenne Plattform, Thema und Anzahl der Posts."]};
+$("cMode").innerHTML=Object.entries(MODES).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("");
+const cHint=()=>{$("cHint").textContent=MODES[$("cMode").value][2]};
+$("cMode").addEventListener("change",cHint);
+let chat=[],ctl=null;
+function cRender(){$("cLog").innerHTML=chat.length?chat.map((m,i)=>`<div class="msg ${m.role==="user"?"u":"a"}"><div class="t">${esc(m.content||"Denkt nach …")}</div>${m.role==="assistant"&&m.content&&!ctl?`<div class="row" style="margin-top:8px"><button data-cc="${i}">Kopieren</button><button data-cs="${i}">Vorlesen</button><button data-cp="${i}">In Sammlung</button></div>`:""}</div>`).join(""):`<p class="rep">Beispiel zum Start: „Welches Gratis-Tool nehme ich für ein Reel über mein Café, und wie fange ich an?“</p>`;$("cLog").scrollTop=$("cLog").scrollHeight}
+async function cSend(){
+  const q=$("cIn").value.trim();if(!q||ctl)return;
+  if(!cap.sample){toast(NA);return}
+  const mode=MODES[$("cMode").value],src=$("cSrc").value.trim();
+  chat.push({role:"user",content:q});$("cIn").value="";
+  const head=mode[1]+(src?`\n\nQUELLEN:\n"""\n${src.slice(0,SRCMAX)}\n"""`:"")+"\n\n---\n\n";
+  const msgs=chat.map((m,i)=>({role:m.role,content:i===0?head+m.content:m.content}));
+  const last={role:"assistant",content:""};chat.push(last);
+  ctl=new AbortController();$("cStop").hidden=false;$("cSend").disabled=true;cRender();
+  const sig=ctl.signal;
+  try{const r=await ask(msgs,{signal:sig,onText:({text})=>{last.content=text;const ts=$("cLog").querySelectorAll(".t");if(ts.length)ts[ts.length-1].textContent=text;$("cLog").scrollTop=$("cLog").scrollHeight}});last.content=r.text+(sig.aborted?"\n\n(Gestoppt.)":r.truncated?"\n\n(Antwort wurde gekürzt.)":"")}
+  catch(e){last.content=(e&&e.text?e.text+"\n\n":"")+(sig.aborted?"(Abgebrochen.)":"Fehler: "+errMsg(e))}
+  ctl=null;$("cStop").hidden=true;$("cSend").disabled=false;cRender();
+}
+$("cSend").addEventListener("click",cSend);
+$("cIn").addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();cSend()}});
+$("cStop").addEventListener("click",()=>ctl&&ctl.abort());
+$("cNew").addEventListener("click",()=>{if(ctl)ctl.abort();chat=[];cRender()});
+$("cLog").addEventListener("click",e=>{const d=e.target.dataset;if(d.cc)copy(chat[d.cc].content,"Antwort kopiert");if(d.cs)speak(chat[d.cs].content,false);if(d.cp){addPrompt(LOCAL?"KI-Chat":"Claude-Chat",chat[d.cp].content);toast("In Sammlung gespeichert")}});
+$("cFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const t=await readText(f);$("cSrc").value=($("cSrc").value?$("cSrc").value+"\n\n":"")+`[${f.name}]\n`+t;srcInfo()}catch(err){toast("Datei konnte nicht gelesen werden")}e.target.value=""});
+const srcInfo=()=>{const n=$("cSrc").value.length;$("cSrcInfo").textContent=n?`${n.toLocaleString("de-DE")} Zeichen als Quelle${n>SRCMAX?`, nur die ersten ${SRCMAX.toLocaleString("de-DE")} werden genutzt`:""}.`:""};
+$("cSrc").addEventListener("input",srcInfo);
+function addPrompt(tool,text){const d=new Date();S.prompts.unshift({tool,text,date:d.toLocaleDateString("de-DE")+" "+d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})});save();pList()}
+
+/* Diktat */
+let dT=null;
+function setMic(on){if(!dT)return;const b=dT.btn;b.setAttribute("aria-pressed",on);b.textContent=on?"Aufnahme stoppen":(b.id==="tMic"?"Aufnahme starten":"Diktieren");if(dT.st)dT.st.textContent=on?"Hört zu …":"Bereit."}
+function dictWire(d){
+  d.onPartial(({text})=>{if(dT&&dT.live)dT.live.textContent=text});
+  d.onFinal(({text})=>{if(!dT)return;const t=dT.target;t.value=t.value&&!/\s$/.test(t.value)?t.value+" "+text:t.value+text;if(dT.live)dT.live.textContent="";t.dispatchEvent(new Event("input"))});
+  d.onState(({state})=>setMic(state==="listening"));
+}
+function dict(btn,target,live,st){const d=cap.dictation;if(!d)return;
+  if(btn.getAttribute("aria-pressed")==="true"){d.stop().catch(()=>{});return}
+  dT={btn,target,live,st};
+  d.start().catch(e=>{toast(e&&e.code==="not_granted"?"Mikrofon nicht erlaubt":"Diktieren gerade nicht möglich");setMic(false)});
+}
+$("cMic").addEventListener("click",()=>dict($("cMic"),$("cIn"),null,null));
+$("tMic").addEventListener("click",()=>dict($("tMic"),$("tText"),$("tLive"),$("tState")));
+
+/* Transkript */
+const TACT=[["Zusammenfassung","Fasse dieses Transkript auf Deutsch zusammen: zuerst 3 Sätze Kernaussage, dann die wichtigsten Punkte als Liste."],["Kapitel","Gliedere das Transkript in Kapitel mit kurzen Überschriften. Gibt es Zeitstempel, nutze sie im Format 00:00 als YouTube-Kapitel."],["Untertitel (SRT)","Wandle den Text in SRT-Untertitel um: höchstens 42 Zeichen pro Zeile, 2 Zeilen pro Untertitel. Ohne Zeitstempel schätze 2,5 Wörter pro Sekunde ab 00:00:00,000. Gib nur den SRT-Inhalt aus."],["Text bereinigen","Bereinige das Transkript: Füllwörter wie äh und ähm entfernen, Rechtschreibung und Zeichensetzung korrigieren, sinnvolle Absätze bilden. Sonst den Wortlaut beibehalten. Gib nur den Text aus."],["3 Social-Posts","Schreibe aus dem Transkript 3 kurze Social-Media-Posts mit starker erster Zeile und je 3 Hashtags."],["Auf Englisch","Übersetze das Transkript natürlich ins Englische. Gib nur die Übersetzung aus."]];
+$("tActs").innerHTML=TACT.map((a,i)=>`<button data-ta="${i}" data-ai>${a[0]}</button>`).join("");
+let tBusy=false,tKind="";
+$("tActs").addEventListener("click",async e=>{const i=e.target.dataset.ta;if(i===undefined||tBusy)return;const txt=$("tText").value.trim();if(!txt){toast("Erst Text diktieren oder einfügen");return}if(!cap.sample){toast(NA);return}
+  tBusy=true;tKind=TACT[i][0];const out=$("tRes");out.textContent=AIN+" arbeitet …";
+  try{const r=await ask(`${TACT[i][1]}\n\nTRANSKRIPT:\n"""\n${txt.slice(0,SRCMAX)}\n"""`,{onText:({text})=>{out.textContent=text}});out.textContent=r.text}
+  catch(err){out.textContent="Fehler: "+errMsg(err)}tBusy=false});
+$("tFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{$("tText").value=await readText(f)}catch(err){toast("Datei konnte nicht gelesen werden")}e.target.value=""});
+$("tCopy").addEventListener("click",()=>copy($("tText").value,"Transkript kopiert"));
+$("tSave").addEventListener("click",()=>{const t=$("tText").value;t?dl("transkript.txt",t):toast("Noch kein Text")});
+$("tClear").addEventListener("click",()=>{$("tText").value="";$("tLive").textContent=""});
+const tHas=()=>!!tKind&&!tBusy;
+$("tResCopy").addEventListener("click",()=>tHas()?copy($("tRes").textContent,"Ergebnis kopiert"):toast("Noch kein Ergebnis"));
+$("tResSave").addEventListener("click",()=>{if(!tHas()){toast("Noch kein Ergebnis");return}const srt=tKind==="Untertitel (SRT)";if(srt&&!LOCAL)toast("Nach dem Speichern die Endung .txt in .srt umbenennen");dl(srt?(LOCAL?"untertitel.srt":"untertitel.txt"):"ergebnis.txt",$("tRes").textContent)});
+$("tResChat").addEventListener("click",()=>{$("cSrc").value=$("tText").value;srcInfo();wsOpen("chat","quellen")});
+
+/* Vorlesen */
+const V4=["buttery","airy","glassy","rounded"];
+$("vRate").addEventListener("input",()=>{const r=+$("vRate").value;$("vRateO").textContent=r.toFixed(2).replace(".",",");try{cap.tts&&cap.tts.setRate(r)}catch(e){}});
+function chunks(txt){const out=[];for(const p of String(txt).split(/\n+/)){let s=p.trim();while(s.length>1900){let k=s.lastIndexOf(". ",1900);if(k<400)k=1899;out.push(s.slice(0,k+1));s=s.slice(k+1).trim()}if(s)out.push(s)}return out}
+async function speak(txt,dia){const t=cap.tts;if(!t){toast("Vorlesen ist in dieser Ansicht nicht verfügbar");return}
+  const rate=+$("vRate").value,base=$("vVoice").value,map={};
+  const lines=chunks(txt).map(s=>{const l={text:s,rate};if(dia){const m=s.match(/^([^:]{1,24}):\s*(.+)$/);if(m){if(!(m[1] in map))map[m[1]]=(LOCAL?"sprecher"+Object.keys(map).length:V4[Object.keys(map).length%4]);l.text=m[2];l.voice=map[m[1]]}}if(!l.voice&&base)l.voice=base;return l});
+  if(!lines.length){toast("Kein Text zum Vorlesen");return}
+  try{await t.speak(lines)}catch(e){if(e&&!["viewer_stopped","stopped","interrupted"].includes(e.code))$("vState").textContent="Fehler: "+errMsg(e)}}
+let vSt="idle";
+$("vPlay").addEventListener("click",()=>speak($("vText").value,$("vDia").checked));
+$("vPause").addEventListener("click",()=>{const t=cap.tts;if(!t)return;try{vSt==="paused"?t.resume():t.pause()}catch(e){}});
+$("vStop").addEventListener("click",()=>{try{cap.tts&&cap.tts.stop()}catch(e){}});
+function ttsWire(t){t.onState(({state})=>{vSt=state;$("vState").textContent=state==="speaking"?"Liest vor …":state==="paused"?"Pausiert.":"Bereit.";$("vPause").textContent=state==="paused"?"Weiter":"Pause"})}
+
+/* Bild-Editor */
+let IM=null;
+const iv=()=>({fmt:+$("iFmt").value,b:+$("iB").value,c:+$("iC").value,s:+$("iS").value,bl:+$("iBl").value,txt:$("iTxt").value.trim(),pos:$("iPos").value,col:$("iCol").value,ts:+$("iTs").value,sc:+$("iSc").value});
+function wrapT(x,t,w){const out=[];let line="";for(const word of t.split(/\s+/)){const tt=line?line+" "+word:word;if(line&&x.measureText(tt).width>w){out.push(line);line=word}else line=tt}if(line)out.push(line);return out}
+function iDraw(){["B","C","S","Bl","Ts"].forEach(n=>$("i"+n+"o").textContent=$("i"+n).value);if(!IM)return;
+  const v=iv(),cv=$("iCv"),W0=IM.naturalWidth||IM.width,H0=IM.naturalHeight||IM.height;let sw=W0,sh=H0;
+  if(v.fmt){if(W0/H0>v.fmt)sw=H0*v.fmt;else sh=W0/v.fmt}
+  const k=Math.min(v.sc,4096/Math.max(sw,sh));cv.width=Math.max(1,Math.round(sw*k));cv.height=Math.max(1,Math.round(sh*k));
+  const x=cv.getContext("2d");x.imageSmoothingQuality="high";
+  x.filter=`brightness(${v.b}%) contrast(${v.c}%) saturate(${v.s}%)`+(v.bl?` blur(${(v.bl*cv.width/1000).toFixed(1)}px)`:"");
+  x.drawImage(IM,(W0-sw)/2,(H0-sh)/2,sw,sh,0,0,cv.width,cv.height);x.filter="none";
+  if(v.txt){const fs=Math.round(cv.width*v.ts/100);x.font=`800 ${fs}px "Libre Franklin",system-ui,sans-serif`;x.textAlign="center";x.lineJoin="round";
+    const L=wrapT(x,v.txt,cv.width*.88),lh=fs*1.1,tot=lh*L.length;const y0=v.pos==="t"?cv.height*.06+fs*.9:v.pos==="m"?(cv.height-tot)/2+fs*.9:cv.height*.94-tot+fs*.9;
+    x.lineWidth=Math.max(2,fs*.16);x.strokeStyle="rgba(0,0,0,.78)";x.fillStyle=v.col;L.forEach((l,i)=>{x.strokeText(l,cv.width/2,y0+i*lh);x.fillText(l,cv.width/2,y0+i*lh)})}
+}
+function iLoad(src){const im=new Image();im.onload=()=>{IM=im;IM0=null;$("iUndo").disabled=true;$("iCv").hidden=false;$("iPh").hidden=true;iDraw()};im.onerror=()=>toast("Bild konnte nicht geladen werden");im.src=src}
+function demoImg(){const c=document.createElement("canvas");c.width=1600;c.height=1200;const x=c.getContext("2d");const g=x.createLinearGradient(0,0,0,1200);g.addColorStop(0,"#ffb38a");g.addColorStop(.6,"#e2557a");g.addColorStop(1,"#3a1f4f");x.fillStyle=g;x.fillRect(0,0,1600,1200);
+  x.fillStyle="#ffe7a8";x.beginPath();x.arc(800,700,190,0,7);x.fill();
+  [["#7a2f5c",760,.5],["#4b1f45",880,.7],["#2a1230",1000,1]].forEach(([col,y,a])=>{x.fillStyle=col;x.beginPath();x.moveTo(0,1200);for(let i=0;i<=16;i++)x.lineTo(i*100,y-Math.sin(i*1.3+a*4)*60*a-(i%3)*20);x.lineTo(1600,1200);x.fill()});return c.toDataURL("image/png")}
+let iRaf=0;const iQueue=()=>{cancelAnimationFrame(iRaf);iRaf=requestAnimationFrame(iDraw)};
+["iFmt","iB","iC","iS","iBl","iTxt","iPos","iCol","iTs","iSc"].forEach(id=>$(id).addEventListener("input",iQueue));
+try{document.fonts&&document.fonts.load('800 40px "Libre Franklin"').then(iQueue,()=>{})}catch(e){}
+$("iFile").addEventListener("change",e=>{const f=e.target.files[0];if(f)iLoad(URL.createObjectURL(f))});
+$("iStage").addEventListener("dragover",e=>e.preventDefault());
+$("iStage").addEventListener("drop",e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f&&f.type.startsWith("image/"))iLoad(URL.createObjectURL(f))});
+$("iDemo").addEventListener("click",()=>{iLoad(demoImg());if(!$("iTxt").value)$("iTxt").value="3 GRATIS KI-TOOLS"});
+$("iReset").addEventListener("click",()=>{[["iB",100],["iC",100],["iS",100],["iBl",0],["iTs",9]].forEach(([i,v])=>$(i).value=v);iDraw()});
+const iSave=(type,ext)=>{if(!IM){toast("Erst ein Bild laden");return}let c=$("iCv");if(ext==="jpg"){const w=document.createElement("canvas");w.width=c.width;w.height=c.height;const x=w.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w.width,w.height);x.drawImage(c,0,0);c=w}c.toBlob(b=>b?dl("bild-bearbeitet."+ext,b):toast("Speichern nicht möglich"),type,.92)};
+$("iPng").addEventListener("click",()=>iSave("image/png","png"));
+$("iJpg").addEventListener("click",()=>iSave("image/jpeg","jpg"));
+
+/* Bild zu Prompt */
+let xBlob=null;
+$("xFile").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{const k=Math.min(1,1280/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);xBlob=new Promise(ok=>c.toBlob(ok,"image/jpeg",.88));$("xPrev").src=u;$("xPrev").hidden=false};
+  im.onerror=()=>toast("Bild konnte nicht geladen werden");im.src=u});
+const XG={bild:"Beschreibe dieses Bild knapp auf Deutsch (Motiv, Stil, Licht, Farben, Perspektive). Schreibe danach einen fertigen Bild-Prompt auf Englisch, mit dem man in Gemini oder Ideogram ein sehr ähnliches Bild erzeugt. Überschriften: Beschreibung, Prompt.",
+video:"Schlage 3 Arten vor, dieses Standbild zu animieren. Gib für jede einen Video-Prompt auf Englisch für Kling oder Wan: genau eine Bewegung, Kamerabewegung, Dauer 5 Sekunden. Kurz auf Deutsch erklären, was passiert.",
+"3d":"Beurteile auf Deutsch, ob sich dieses Bild für ein 3D-Modell mit Hunyuan3D eignet (freigestelltes Objekt, Ansicht, Licht). Gib 3 bis 5 konkrete Tipps, wie das Foto besser wird, und sag, welches Objekt erkannt würde.",
+alt:"Schreibe auf Deutsch: 1) einen Alt-Text für Barrierefreiheit (höchstens 2 Sätze), 2) eine kurze Bildunterschrift für Instagram, 3) 5 passende Hashtags."};
+$("xGo").addEventListener("click",async()=>{if(!xBlob){toast("Erst ein Bild wählen");return}const s=cap.sample;if(!s){toast(NA);return}
+  const out=$("xRes");out.textContent=AIN+" sieht sich das Bild an …";
+  try{const lim=await s.limits();if(!lim||!lim.images){out.textContent=AIN+" kann hier keine Bilder ansehen.";return}
+    xDone=false;const r=await ask(XG[$("xGoal").value],{images:[await xBlob],onText:({text})=>{out.textContent=text}});out.textContent=r.text;xDone=true}
+  catch(e){out.textContent="Fehler: "+errMsg(e)}});
+let xDone=false;
+$("xCopy").addEventListener("click",()=>xDone?copy($("xRes").textContent,"Kopiert"):toast("Noch kein Ergebnis"));
+$("xToPrompt").addEventListener("click",()=>{if(!xDone){toast("Noch kein Ergebnis");return}addPrompt("Bild zu Prompt",$("xRes").textContent);toast("In Sammlung gespeichert")});
+
+/* Prompt mit Claude verbessern */
+$("pAi").addEventListener("click",async()=>{if(!cap.sample){toast(NA);return}const t=T(S.ptool),cur=$("pOut").textContent,b=$("pAi");b.disabled=true;b.textContent=AIN+" verbessert …";
+  try{const r=await ask(`Verbessere diesen Prompt für das KI-Tool ${t.n} (${C(t.c)[1]}). Mach ihn konkreter und wirksamer, ergänze fehlende Details zu Stil, Licht oder Aufbau, behalte Sprache und Absicht bei. Gib nur den verbesserten Prompt aus, ohne Erklärung.\n\n${cur}`,{onText:({text})=>{$("pOut").textContent=text}});$("pOut").textContent=r.text.trim()}
+  catch(e){$("pOut").textContent=cur;toast(errMsg(e))}b.disabled=false;b.textContent=LOCAL?"Mit KI verbessern":"Mit Claude verbessern"});
+
+/* 3D */
+let D3=null;
+const loadJS=u=>new Promise((ok,no)=>{const s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+function d3init(){if(D3)return D3;
+  D3=(async()=>{const base="https://cdn.jsdelivr.net/npm/three@0.147.0/";$("dPh").textContent="3D-Bibliothek wird geladen …";
+    await loadJS(base+"build/three.min.js");
+    await Promise.all(["examples/js/loaders/GLTFLoader.js","examples/js/loaders/OBJLoader.js","examples/js/controls/OrbitControls.js"].map(p=>loadJS(base+p)));
+    const box=$("dBox"),R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.outputEncoding=THREE.sRGBEncoding;box.prepend(R.domElement);
+    const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,1,.01,1000);cam.position.set(2.4,1.6,3.2);
+    sc.add(new THREE.HemisphereLight(0xffffff,0x553344,1.1));const sun=new THREE.DirectionalLight(0xffffff,1.3);sun.position.set(3,5,4);sc.add(sun);
+    const ctr=new THREE.OrbitControls(cam,R.domElement);ctr.enableDamping=true;ctr.autoRotate=!matchMedia("(prefers-reduced-motion: reduce)").matches;ctr.autoRotateSpeed=1.5;
+    $("dRot").setAttribute("aria-pressed",ctr.autoRotate);$("dRot").textContent=ctr.autoRotate?"Drehen an":"Drehen aus";
+    const size=()=>{const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};
+    const ro3=new ResizeObserver(size);ro3.observe(box);size();
+    const loop=()=>{requestAnimationFrame(loop);ctr.update();R.render(sc,cam)};loop();
+    $("dPh").textContent="Lade ein 3D-Modell (.glb oder .obj) oder nimm das Beispielobjekt.";
+    return {R,sc,cam,ctr,obj:null};
+  })();
+  D3.catch(e=>{$("dPh").hidden=false;$("dPh").textContent=/WebGL|context/i.test(String(e&&e.message))?"Dein Browser oder Gerät unterstützt hier keine 3D-Grafik (WebGL). Versuche Chrome, Edge oder Safari am Computer.":"Die 3D-Anzeige konnte nicht starten. Lade die Seite neu und versuche es noch einmal.";D3=null});
+  return D3;
+}
+async function d3set(o,name){const g=await d3init();if(g.obj)g.sc.remove(g.obj);g.obj=o;
+  const bb=new THREE.Box3().setFromObject(o),c=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3()),m=Math.max(sz.x,sz.y,sz.z)||1;
+  o.position.sub(c);g.sc.add(o);g.cam.near=m/100;g.cam.far=m*100;g.cam.position.set(m*1.1,m*.75,m*1.5);g.cam.updateProjectionMatrix();g.ctr.target.set(0,0,0);g.ctr.update();
+  let tri=0;o.traverse(n=>{if(n.isMesh&&n.geometry){const gi=n.geometry;tri+=(gi.index?gi.index.count:gi.attributes.position.count)/3}});
+  $("dPh").hidden=true;$("dInfo").textContent=`${name}: ${Math.round(tri).toLocaleString("de-DE")} Dreiecke. Gut für Produktansichten und um ein Modell vor dem 3D-Druck zu prüfen.`}
+$("dFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;e.target.value="";
+  try{await d3init();if(/\.glb$/i.test(f.name)){const buf=await f.arrayBuffer();new THREE.GLTFLoader().parse(buf,"",gl=>d3set(gl.scene,f.name),()=>toast("Diese GLB-Datei konnte nicht gelesen werden"))}
+    else{const o=new THREE.OBJLoader().parse(await readText(f));d3set(o,f.name)}}catch(err){toast("Datei konnte nicht geladen werden")}});
+$("dDemo").addEventListener("click",async()=>{try{await d3init();const grp=new THREE.Group();
+  grp.add(new THREE.Mesh(new THREE.TorusKnotGeometry(.8,.28,220,32),new THREE.MeshStandardMaterial({color:0x0d7680,roughness:.35,metalness:.2})));
+  const base=new THREE.Mesh(new THREE.CylinderGeometry(1.3,1.4,.18,64),new THREE.MeshStandardMaterial({color:0x990f3d,roughness:.6}));base.position.y=-1.35;grp.add(base);
+  d3set(grp,"Beispielobjekt")}catch(e){}});
+$("dRot").addEventListener("click",async()=>{const g=await d3init();g.ctr.autoRotate=!g.ctr.autoRotate;$("dRot").setAttribute("aria-pressed",g.ctr.autoRotate);$("dRot").textContent=g.ctr.autoRotate?"Drehen an":"Drehen aus"});
+$("dBg").addEventListener("change",async e=>{const g=await d3init();const v=e.target.value;v?g.R.setClearColor(v,1):g.R.setClearColor(0x000000,0)});
+$("dShot").addEventListener("click",async()=>{const g=await d3init();if(!g.obj){toast("Erst ein Modell laden");return}g.R.domElement.toBlob(b=>b&&dl("3d-ansicht.png",b),"image/png")});
+
+/* ---------- Open-Source-Modelle: einmalig vom Nutzer geladen, im Browser gespeichert ---------- */
+const HFR="https://huggingface.co/";
+const MODELS=[
+{k:"whisper-tiny/onnx/encoder_model_quantized.onnx",n:"Whisper Tiny, Teil 1 (Encoder)",use:"Audio abtippen",size:10124910,u:HFR+"Xenova/whisper-tiny/resolve/main/onnx/encoder_model_quantized.onnx"},
+{k:"whisper-tiny/onnx/decoder_model_merged_quantized.onnx",n:"Whisper Tiny, Teil 2 (Decoder)",use:"Audio abtippen",size:30727765,u:HFR+"Xenova/whisper-tiny/resolve/main/onnx/decoder_model_merged_quantized.onnx"},
+{k:"modnet/onnx/model_quantized.onnx",n:"MODNet",use:"Hintergrund entfernen",size:6632188,u:HFR+"Xenova/modnet/resolve/main/onnx/model_quantized.onnx"},
+{k:"swin2sr-x2/onnx/model_quantized.onnx",n:"Swin2SR 2×",use:"KI-Vergrößern",size:7082844,u:HFR+"Xenova/swin2SR-lightweight-x2-64/resolve/main/onnx/model_quantized.onnx"},
+{k:"depth-anything/onnx/model_quantized.onnx",n:"Depth Anything Small",use:"Foto zu 3D-Relief",size:27524771,u:HFR+"Xenova/depth-anything-small-hf/resolve/main/onnx/model_quantized.onnx"}];
+const NEED={asr:[MODELS[0].k,MODELS[1].k],matte:[MODELS[2].k],upscale:[MODELS[3].k],depth:[MODELS[4].k]};
+const MB={};
+const mb=n=>(n/1e6).toFixed(1).replace(".",",")+" MB";
+function idb(){return new Promise((ok,no)=>{try{const r=indexedDB.open("kistudio-models",1);r.onupgradeneeded=()=>r.result.createObjectStore("files");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}})}
+async function idbDo(mode,fn){const db=await idb();return new Promise((ok,no)=>{const tx=db.transaction("files",mode),st=tx.objectStore("files"),r=fn(st);tx.oncomplete=()=>ok(r&&r.result);tx.onerror=()=>no(tx.error)})}
+function mRender(){
+  if(LOCAL){document.querySelectorAll("[data-mneed]").forEach((el,i)=>{el.textContent="Lädt beim ersten Benutzen automatisch, danach offline.";el.hidden=false});return}
+  $("mT").innerHTML=MODELS.map(m=>`<tr><td><b>${m.n}</b></td><td>${m.use}</td><td class="n">${mb(m.size)}</td><td>${MB[m.k]?'<span style="color:var(--teal);font-weight:700">Bereit</span>':"Fehlt"}</td><td><a class="btn" href="${m.u}" target="_blank" rel="noopener">Herunterladen</a></td></tr>`).join("");
+  const miss=k=>NEED[k].filter(x=>!MB[x]).map(x=>MODELS.find(m=>m.k===x));
+  const blocks=document.querySelectorAll("[data-mneed]"),kinds=["asr","matte","depth"];
+  blocks.forEach((el,i)=>{const ks=i===1?["matte","upscale"]:[kinds[i]],ms=[...new Set(ks.flatMap(miss))];el.innerHTML=ms.length?`Einmalig nötig: ${ms.map(m=>m.n).join(" und ")} ${ms.length>1?"fehlen":"fehlt"} noch. <a href="#werkstatt" data-goto="models">Modelle einrichten</a>`:"";el.hidden=!ms.length})}
+async function mInit(){try{const keys=await idbDo("readonly",st=>st.getAllKeys());for(const k of keys||[]){const b=await idbDo("readonly",st=>st.get(k));if(b)MB[k]=b}}catch(e){}mRender()}
+async function mAdd(files){const ok=[],bad=[];let saved=true;
+  for(const f of files){const m=MODELS.find(x=>x.size===f.size);if(!m){bad.push(f.name);continue}MB[m.k]=f;ok.push(m.n);try{await idbDo("readwrite",st=>st.put(f,m.k))}catch(e){saved=false}}
+  mRender();
+  $("mMsg").textContent=(ok.length?`Erkannt: ${ok.join(", ")}.`:"")+(bad.length?` Nicht erkannt: ${bad.join(", ")} (falsche Datei oder unvollständiger Download).`:"")+(ok.length&&!saved?" Hinweis: Dein Browser erlaubt hier kein dauerhaftes Speichern, die Modelle gelten nur bis zum Schließen der Seite.":"")}
+$("mFile").addEventListener("change",e=>{mAdd([...e.target.files]);e.target.value=""});
+$("mDrop").addEventListener("dragover",e=>{e.preventDefault();$("mDrop").classList.add("over")});
+$("mDrop").addEventListener("dragleave",()=>$("mDrop").classList.remove("over"));
+$("mDrop").addEventListener("drop",e=>{e.preventDefault();$("mDrop").classList.remove("over");mAdd([...e.dataTransfer.files])});
+$("mClear").addEventListener("click",async()=>{for(const k in MB)delete MB[k];try{await idbDo("readwrite",st=>st.clear())}catch(e){}mRender();$("mMsg").textContent="Gespeicherte Modelle gelöscht."});
+document.addEventListener("click",e=>{const a=e.target.closest("[data-goto]");if(a){e.preventDefault();wsOpen(a.dataset.goto);if(location.hash!=="#werkstatt")location.hash="werkstatt";scrollTo(0,0)}});
+
+/* ---------- Open-Source-KI im Browser (Web Worker) ---------- */
+let AW=null,aiSeq=0;const aiJobs={};
+function aiWorker(){if(AW)return AW;AW=new Worker("ai-worker.js",{type:"module"});
+  AW.onmessage=e=>{const m=e.data,j=aiJobs[m.id];if(!j)return;
+    if(m.type==="progress"){j.files[m.file]=[m.loaded,m.total];let l=0,t=0;for(const k in j.files){l+=j.files[k][0];t+=j.files[k][1]}j.ui(`Modell wird geladen: ${(l/1e6).toFixed(1).replace(".",",")} von ${(t/1e6).toFixed(1).replace(".",",")} MB`,t?l/t:null)}
+    else if(m.type==="status")j.ui(j.label||m.text,null);
+    else if(m.type==="token"){j.partial=m.text;if(j.tok)j.tok(m.text)}
+    else{delete aiJobs[m.id];if(m.type==="done"){j.ok(m.result);return}
+      const mem=/bad_alloc|memory|OOM/i.test(m.text),broken=mem||/create a session/i.test(m.text);
+      if(broken){/* a failed model start can leave the engine unusable: start a fresh one */try{AW.terminate()}catch(e){}AW=null;
+        const rest=Object.keys(aiJobs).map(k=>[k,aiJobs[k]]);for(const [k] of rest)delete aiJobs[k];
+        for(const [,o] of rest)if(o.again&&!o.retried)o.again();else o.no(new Error("Bitte noch einmal versuchen."));
+        if(j.again&&!j.retried){j.again();return}}
+      j.no(new Error(mem?"Zu wenig Arbeitsspeicher für dieses Modell. Schließ andere Tabs oder wähle unter „Modelle“ das kleinere Sprachmodell.":m.text))}};
+  AW.onerror=()=>{for(const k in aiJobs){aiJobs[k].no(new Error("Der KI-Prozess konnte nicht starten. Öffne die Seite in einem aktuellen Chrome, Edge, Firefox oder Safari."));delete aiJobs[k]}AW=null};
+  return AW}
+function aiRun(kind,payload,ui,label,ext){ext=ext||{};
+  if(LOCAL){payload.remote=true;if(kind==="asr")payload.model=S.mAsr||"base";if(kind==="llm")payload.size=S.mLlm||"large";return aiPost(kind,payload,ui,label,ext)}
+  const miss=NEED[kind].filter(k=>!MB[k]);if(miss.length)return Promise.reject(new Error("Zuerst einmalig das Modell einrichten: "+miss.map(k=>MODELS.find(m=>m.k===k).n).join(", ")+". Klicke auf „Modelle einrichten“."));
+  payload.files=Object.fromEntries(NEED[kind].map(k=>[k,MB[k]]));return aiPost(kind,payload,ui,label,ext)}
+function aiPost(kind,payload,ui,label,ext){return new Promise((ok,no)=>{let w;try{w=aiWorker()}catch(e){no(new Error("Dein Browser kann hier keine KI-Prozesse starten."));return}
+  const id=++aiSeq;aiJobs[id]={ok,no,ui,label,files:{},tok:ext.tok,retried:!!ext.retried,again:payload.audio?null:()=>aiPost(kind,payload,ui,label,Object.assign({},ext,{retried:true})).then(ok,no)};ui("Startet …",null);
+  if(ext.signal){const stop=()=>{if(!aiJobs[id])return;w.postMessage({kind:"abort"});
+      /* while it computes, the engine cannot read messages: if it does not stop by itself, end it and keep the text so far */
+      setTimeout(()=>{const j=aiJobs[id];if(!j||AW!==w)return;delete aiJobs[id];try{w.terminate()}catch(e){}AW=null;
+        const rest=Object.keys(aiJobs).map(k=>[k,aiJobs[k]]);for(const [k] of rest)delete aiJobs[k];for(const [,o] of rest)o.again?o.again():o.no(new Error("Bitte noch einmal versuchen."));
+        ok({text:j.partial||"",truncated:false,stopped:true})},1200)};
+    if(ext.signal.aborted)stop();else ext.signal.addEventListener("abort",stop,{once:true})}
+  w.postMessage(Object.assign({id,kind},payload),payload.audio?[payload.audio.buffer]:[])})}
+const mkUI=(pb,msg)=>(text,frac)=>{msg.textContent=text;if(frac==null){pb.hidden=true}else{pb.hidden=false;pb.firstElementChild.style.width=Math.round(frac*100)+"%"}};
+const toBlob=(c,type,q)=>new Promise(ok=>c.toBlob(ok,type||"image/png",q));
+function plainToCanvas(r){const c=document.createElement("canvas");c.width=r.width;c.height=r.height;const x=c.getContext("2d"),id=x.createImageData(r.width,r.height),d=id.data,ch=r.channels;
+  for(let i=0,j=0;i<r.width*r.height;i++,j+=ch){d[i*4]=r.data[j];d[i*4+1]=r.data[ch>1?j+1:j];d[i*4+2]=r.data[ch>1?j+2:j];d[i*4+3]=ch===4?r.data[j+3]:255}x.putImageData(id,0,0);return c}
+function scaled(src,max){const w=src.naturalWidth||src.width,h=src.naturalHeight||src.height,k=Math.min(1,max/Math.max(w,h)),c=document.createElement("canvas");c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext("2d").drawImage(src,0,0,c.width,c.height);return c}
+
+/* Whisper: Audio/Video abtippen */
+const fmtT=(t,srt)=>{t=Math.max(0,t||0);const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=Math.floor(t%60),ms=Math.round((t%1)*1000),p=n=>String(n).padStart(2,"0");return srt?`${p(h)}:${p(m)}:${p(s)},${String(ms).padStart(3,"0")}`:(h?h+":":"")+p(m)+":"+p(s)};
+let aChunks=[],aBusy=false;const aUI=mkUI($("aProg"),$("aMsg"));
+$("aGo").addEventListener("click",async()=>{const f=$("aFile").files[0];if(!f){toast("Erst eine Audio- oder Videodatei wählen");return}if(aBusy)return;aBusy=true;$("aGo").disabled=true;
+  try{aUI("Datei wird gelesen …",null);const ab=await new OfflineAudioContext(1,1,44100).decodeAudioData(await f.arrayBuffer());
+    if(ab.duration>3600)throw new Error("Die Datei ist länger als 60 Minuten. Bitte in kürzere Teile schneiden.");
+    const oc=new OfflineAudioContext(1,Math.ceil(ab.duration*16000),16000),src=oc.createBufferSource();src.buffer=ab;src.connect(oc.destination);src.start();
+    const audio=new Float32Array((await oc.startRendering()).getChannelData(0));
+    const t0=Date.now();const r=await aiRun("asr",{audio,language:$("aLang").value},aUI,`Whisper tippt ${fmtT(ab.duration)} Minuten ab … das dauert etwas.`);
+    aChunks=r.chunks.map((c,i,a)=>({s:c.ts[0]||0,e:c.ts[1]??(a[i+1]?a[i+1].ts[0]:(c.ts[0]||0)+3),t:c.text.trim()})).filter(c=>c.t);
+    $("tText").value=aChunks.length?aChunks.map(c=>`[${fmtT(c.s)}] ${c.t}`).join("\n"):r.text.trim();
+    $("aSrt").disabled=!aChunks.length;aUI(`Fertig in ${Math.round((Date.now()-t0)/1000)} Sekunden. Der Text steht unten und kann bearbeitet werden.`,null)}
+  catch(e){aUI("Fehler: "+(e&&e.name==="EncodingError"?"Dieses Format kann der Browser nicht lesen. Versuch MP3, WAV oder MP4.":e.message),null)}
+  aBusy=false;$("aGo").disabled=false});
+$("aSrt").addEventListener("click",()=>{if(!aChunks.length)return;if(!LOCAL)toast("Nach dem Speichern die Endung .txt in .srt umbenennen");dl(LOCAL?"untertitel.srt":"untertitel.txt",aChunks.map((c,i)=>`${i+1}\n${fmtT(c.s,1)} --> ${fmtT(c.e,1)}\n${c.t}\n`).join("\n"))});
+
+/* Bild: Hintergrund entfernen und KI-Vergrößern */
+let IM0=null,iBusy=false;const iUI=mkUI($("iProg"),$("iMsg"));
+function iSet(c){if(!IM0)IM0=IM;IM=c;$("iUndo").disabled=false;iDraw()}
+async function iJob(fn){if(!IM){toast("Erst ein Bild laden");return}if(iBusy)return;iBusy=true;["iMatte","iUp"].forEach(i=>$(i).disabled=true);
+  try{await fn()}catch(e){iUI("Fehler: "+e.message,null)}iBusy=false;["iMatte","iUp"].forEach(i=>$(i).disabled=false)}
+$("iMatte").addEventListener("click",()=>iJob(async()=>{const src=scaled(IM,1600);
+  const m=await aiRun("matte",{blob:await toBlob(src)},iUI,"MODNet stellt das Motiv frei …");
+  const x=src.getContext("2d"),id=x.getImageData(0,0,src.width,src.height);for(let i=0;i<m.width*m.height;i++)id.data[i*4+3]=m.data[i*m.channels];x.putImageData(id,0,0);
+  iSet(src);iUI("Hintergrund entfernt. Als PNG speichern, damit er durchsichtig bleibt. Klappt am besten bei Personen.",null)}));
+$("iUp").addEventListener("click",()=>iJob(async()=>{let src=scaled(IM,640);const note=(IM.naturalWidth||IM.width)>640||(IM.naturalHeight||IM.height)>640?" (Eingabe auf 640 px verkleinert)":"";
+  const T=192,O=16,W=src.width,H=src.height,out=document.createElement("canvas");out.width=W*2;out.height=H*2;const ox=out.getContext("2d");
+  const xs=[],ys=[];for(let x=0;x<W;x+=T)xs.push(x);for(let y=0;y<H;y+=T)ys.push(y);const n=xs.length*ys.length;let k=0;
+  for(const y of ys)for(const x of xs){k++;const x0=Math.max(0,x-O),y0=Math.max(0,y-O),x1=Math.min(W,x+T+O),y1=Math.min(H,y+T+O),tc=document.createElement("canvas");tc.width=x1-x0;tc.height=y1-y0;tc.getContext("2d").drawImage(src,x0,y0,tc.width,tc.height,0,0,tc.width,tc.height);
+    const r=await aiRun("upscale",{blob:await toBlob(tc)},iUI,`Swin2SR vergrößert: Teil ${k} von ${n}${note}`);
+    const rc=plainToCanvas(r),cw=Math.min(T,W-x),chh=Math.min(T,H-y);ox.drawImage(rc,(x-x0)*2,(y-y0)*2,cw*2,chh*2,x*2,y*2,cw*2,chh*2)}
+  const al=document.createElement("canvas");al.width=out.width;al.height=out.height;const ax=al.getContext("2d");ax.imageSmoothingQuality="high";ax.drawImage(src,0,0,out.width,out.height);
+  const ad=ax.getImageData(0,0,al.width,al.height).data;let hasA=false;for(let i=3;i<ad.length;i+=4)if(ad[i]<255){hasA=true;break}
+  if(hasA){const od=ox.getImageData(0,0,out.width,out.height);for(let i=3;i<ad.length;i+=4)od.data[i]=ad[i];ox.putImageData(od,0,0)}
+  iSet(out);iUI(`Fertig: ${out.width} × ${out.height} Pixel${note}.${hasA?" Transparenz bleibt erhalten.":""}`,null)}));
+$("iUndo").addEventListener("click",()=>{if(IM0){IM=IM0;IM0=null;$("iUndo").disabled=true;iDraw();iUI("Original wiederhergestellt.",null)}});
+
+/* Foto zu 3D-Relief */
+let REL=null;const dUI=mkUI($("dProg"),$("dMsg"));
+function relApply(){if(!REL)return;const s=+$("dDepth").value/100*REL.w*0.35,p=REL.geo.attributes.position,uv=REL.geo.attributes.uv,dp=REL.dep;
+  for(let i=0;i<p.count;i++){const u=uv.getX(i),v=uv.getY(i),px=Math.min(dp.width-1,Math.round(u*(dp.width-1))),py=Math.min(dp.height-1,Math.round((1-v)*(dp.height-1)));p.setZ(i,dp.data[(py*dp.width+px)*dp.channels]/255*s)}
+  p.needsUpdate=true;REL.geo.computeVertexNormals();$("dDepthO").textContent=$("dDepth").value}
+$("dDepth").addEventListener("input",relApply);
+$("dPhoto").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;e.target.value="";
+  try{const im=new Image();im.src=URL.createObjectURL(f);await im.decode();const src=scaled(im,1024);
+    const [g,dep]=await Promise.all([d3init(),aiRun("depth",{blob:await toBlob(src,"image/jpeg",.9)},dUI,"Depth Anything berechnet die Tiefe …")]);
+    const asp=src.width/src.height,w=asp>=1?2:2*asp,h=asp>=1?2/asp:2,sx=asp>=1?220:Math.round(220*asp),sy=asp>=1?Math.round(220/asp):220;
+    const geo=new THREE.PlaneGeometry(w,h,sx,sy),tex=new THREE.CanvasTexture(src);tex.encoding=THREE.sRGBEncoding;
+    const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({map:tex,roughness:.85,side:THREE.DoubleSide}));
+    REL={geo,dep,w};relApply();await d3set(mesh,"Foto-Relief");g.cam.position.set(0,.2,2.8);g.ctr.update();
+    dUI("Fertig. Mit „Tiefe“ stärker oder flacher machen, mit der Maus drehen.",null)}
+  catch(err){dUI("Fehler: "+err.message,null)}});
+
+/* Mehr Open Source */
+const HF="https://huggingface.co/spaces/";
+const OSS=[["Bild erzeugen",[["FLUX.1 schnell",HF+"black-forest-labs/FLUX.1-schnell"],["Qwen-Image",HF+"Qwen/Qwen-Image"]],"ComfyUI oder Forge mit FLUX schnell oder SDXL","Apache 2.0 / offen"],
+["Video erzeugen",[["Wan 2.2",HF+"zerogpu-aoti/wan2-2-fp8da-aoti-faster"],["LTX-Video",HF+"Lightricks/ltx-video-distilled"]],"Wan2GP (läuft ab ca. 8 GB Grafikspeicher)","Apache 2.0 / offen"],
+["Musik erzeugen",[["ACE-Step 1.5",HF+"ACE-Music/Ace-Step-v1.5"],["MusicGen",HF+"facebook/MusicGen"]],"ACE-Step","Apache 2.0 (MusicGen: nicht kommerziell)"],
+["Stimme und Vorlesen",[["Kokoro TTS",HF+"hexgrad/Kokoro-TTS"],["Chatterbox",HF+"ResembleAI/Chatterbox"]],"Chatterbox oder Kokoro","Apache 2.0 / MIT"],
+["3D-Objekt aus Bild",[["Hunyuan3D 2.1",HF+"tencent/Hunyuan3D-2.1"],["TRELLIS",HF+"trellis-community/TRELLIS"]],"Hunyuan3D 2","Tencent-Lizenz / MIT"],
+["Audio abtippen",[["Direkt hier: Diktat & Transkript","#werkstatt"]],"Buzz (Whisper als Desktop-App)","MIT"]];
+$("ossT").innerHTML=OSS.map(o=>`<tr><td><b>${o[0]}</b></td><td>${o[1].map(l=>l[1][0]==="#"?`<a href="#werkstatt" data-goto="trans">${l[0]}</a>`:`<a href="${l[1]}" target="_blank" rel="noopener">${l[0]}</a>`).join("<br>")}</td><td>${o[2]}</td><td>${o[3]}</td></tr>`).join("");
+
+
+function localUI(){
+  const map=[["Mit Claude weiterverarbeiten","Mit der KI weiterverarbeiten"],["Diese Weiterverarbeitung nutzt Claude. Das Abtippen links ist komplett Open Source und offline.","Auch die Weiterverarbeitung läuft mit einem freien Sprachmodell in deinem Browser. Kleine Modelle irren sich öfter als große: Ergebnisse kurz prüfen."],["Claude beschreibt es und schreibt dir einen Prompt","Ein freies Bildmodell beschreibt es, die KI schreibt dir daraus einen Prompt"],["Mit Claude verbessern","Mit KI verbessern"],["im Claude-Chat dieser Seite","im KI-Chat dieser Seite"],["Sprich, der Text erscheint live.","Sprich. Nach dem Stoppen tippt Whisper den Text ab."],["Diese Werkzeuge laufen auf dieser Seite, ohne Konto bei einem anderen Anbieter.","Alle Werkzeuge laufen mit freien Open-Source-Modellen direkt in deinem Browser, ohne Konto und ohne Kosten. Jedes Modell lädt beim ersten Benutzen einmal herunter."]];
+  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);const ns=[];while(w.nextNode())ns.push(w.currentNode);
+  ns.forEach(n=>{let t=n.nodeValue;if(t.indexOf("Claude")<0&&t.indexOf("Sprich")<0&&t.indexOf("Diese Werkzeuge")<0)return;for(const [a,b] of map)t=t.split(a).join(b);n.nodeValue=t});
+  $("cSrc").placeholder="Text hier einfügen. Die KI nutzt ihn als Grundlage, wie bei NotebookLM.";
+  USE.claude[2]="Im KI-Chat ausprobieren";
+  $("mLocal").hidden=false;$("mManual").hidden=true;
+  WSG[2][1][0][1]="Modelle";
+  $("mAsr").value=S.mAsr||"base";$("mLlm").value=S.mLlm||"large";
+  $("mAsr").addEventListener("change",()=>{S.mAsr=$("mAsr").value;save();mRender()});
+  $("mLlm").addEventListener("change",()=>{S.mLlm=$("mLlm").value;save()});
+  (async()=>{let g=false;try{g=!!(navigator.gpu&&await navigator.gpu.requestAdapter())}catch(e){}
+    $("mGpu").textContent=g?"Grafikbeschleunigung (WebGPU) ist aktiv: Die KI antwortet zügig.":"Keine Grafikbeschleunigung gefunden: Die KI rechnet auf dem Prozessor. Antworten dauern dann etwas länger.";
+    try{const e=await navigator.storage.estimate();if(e&&e.usage>5e6)$("mLMsg").textContent=`Im Browser gespeichert: ca. ${(e.usage/1e6).toFixed(0)} MB.`}catch(e){}})();
+  const pUI=mkUI($("mProg"),$("mLMsg"));
+  $("mPre").addEventListener("click",async()=>{const b=$("mPre");b.disabled=true;try{const r=await aiRun("llm",{messages:[{role:"user",content:"Hallo"}],max:1},pUI,"Sprachmodell startet …");pUI(`Sprachmodell bereit (${r.size==="large"?"Gemma 3":"Qwen 2.5"}, ${r.device==="webgpu"?"mit Grafikbeschleunigung":"auf dem Prozessor"}).`,null)}catch(e){pUI("Fehler: "+e.message,null)}b.disabled=false});
+  $("mDel").addEventListener("click",async()=>{try{await caches.delete("transformers-cache");if(AW){AW.terminate();AW=null}pUI("Geladene Modelle gelöscht. Sie laden beim nächsten Benutzen neu.",null)}catch(e){pUI("Löschen nicht möglich.",null)}});
+  const vv=()=>{const ss=window.speechSynthesis;if(!ss)return;const all=ss.getVoices(),d=all.filter(x=>/^de/i.test(x.lang)),list=d.length?d:all,cur=$("vVoice").value;$("vVoice").innerHTML='<option value="">Standard</option>'+list.map(v=>`<option value="${esc(v.name)}">${esc(v.name)}</option>`).join("");$("vVoice").value=list.some(v=>v.name===cur)?cur:""};
+  vv();if(window.speechSynthesis)speechSynthesis.addEventListener("voiceschanged",vv);
+}
+/* ---------- Eigenständige Fassung (z. B. GitHub Pages): alles läuft lokal im Browser ---------- */
+function localDownloads(){return{async save({filename,data}){const b=data instanceof Blob?data:new Blob([data],{type:/\.(srt|txt|md|json)$/.test(filename)?"text/plain;charset=utf-8":"application/octet-stream"});const u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}}}
+function localTTS(){const ss=window.speechSynthesis;if(!ss||!window.SpeechSynthesisUtterance)return null;let cb=()=>{},rate=1,cur=null;
+  const de=()=>{const v=ss.getVoices();const d=v.filter(x=>/^de/i.test(x.lang));return d.length?d:v};
+  return{onState(f){cb=f},setRate(r){rate=r},pause(){ss.pause();cb({state:"paused"})},resume(){ss.resume();cb({state:"speaking"})},stop(){ss.cancel();if(cur){cur.no({code:"stopped"});cur=null}cb({state:"idle"})},
+  speak(lines){ss.cancel();if(cur){cur.no({code:"interrupted"});cur=null}if(!ss.getVoices().length)return Promise.reject({code:"novoice",message:"Auf diesem Gerät ist keine Vorlese-Stimme installiert. Unter Windows, macOS, Android und iOS sind deutsche Stimmen normalerweise dabei."});return new Promise((ok,no)=>{const vs=de(),sel=$("vVoice").value,spk={};cur={no};cb({state:"speaking"});
+    lines.forEach((l,i)=>{const u=new SpeechSynthesisUtterance(l.text);u.lang="de-DE";u.rate=l.rate||rate;let v=vs.find(x=>x.name===sel);
+      if(l.voice&&l.voice.startsWith("sprecher")){const k=+l.voice.slice(8);v=vs.length>1?vs[k%vs.length]:v;if(vs.length<=k)u.pitch=[1,.75,1.3,.9][k%4]}
+      if(v)u.voice=v;u.onend=()=>{if(i===lines.length-1&&cur){cur=null;cb({state:"idle"});ok()}};u.onerror=e=>{if(cur){cur=null;cb({state:"idle"});no({code:e.error==="interrupted"||e.error==="canceled"?"interrupted":"error",message:"Vorlesen fehlgeschlagen ("+e.error+")"})}};ss.speak(u)})})}}}
+function localDictation(){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder)return null;let onP=()=>{},onF=()=>{},onS=()=>{},rec=null,parts=[];
+  return{onPartial(f){onP=f},onFinal(f){onF=f},onState(f){onS=f},
+  async start(){if(rec)throw{code:"busy"};let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){throw{code:"not_granted"}}
+    parts=[];rec=new MediaRecorder(st);rec.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};
+    rec.onstop=async()=>{st.getTracks().forEach(t=>t.stop());rec=null;onS({state:"idle"});const blob=new Blob(parts,{type:parts[0]&&parts[0].type||"audio/webm"});
+      try{onP({text:"Wird erkannt …"});const ab=await new OfflineAudioContext(1,1,44100).decodeAudioData(await blob.arrayBuffer());
+        const oc=new OfflineAudioContext(1,Math.max(1,Math.ceil(ab.duration*16000)),16000),src=oc.createBufferSource();src.buffer=ab;src.connect(oc.destination);src.start();
+        const audio=new Float32Array((await oc.startRendering()).getChannelData(0));
+        const r=await aiRun("asr",{audio,language:$("aLang").value||"german"},t=>onP({text:t}),"Whisper erkennt deine Aufnahme …");onP({text:""});const t=r.text.trim();if(t)onF({text:t})}
+      catch(e){onP({text:"Erkennung fehlgeschlagen: "+(e&&e.message||e)})}};
+    rec.start();onS({state:"listening"})},
+  async stop(){if(rec&&rec.state!=="inactive")rec.stop()}}}
+function localSample(){
+  const f=async(input,opts)=>{opts=opts||{};const say=t=>{if(opts.onText)opts.onText({text:t})};
+    let msgs=typeof input==="string"?[{role:"user",content:input}]:input.map(m=>({role:m.role,content:String(m.content)}));
+    msgs=msgs.map(m=>m.content.length>SRCMAX+3000?{role:m.role,content:m.content.slice(0,SRCMAX+3000)+"\n[… gekürzt]"}:m);
+    const ui=(t,frac)=>say(frac==null?(t==="Rechnet …"||t==="Startet …"?"Denkt nach …":t):t+(frac!=null?` (${Math.round(frac*100)} %)`:"")+"\nNur beim ersten Mal, danach startet es sofort.");
+    if(opts.images&&opts.images.length){
+      const d=await aiRun("vlm",{blob:opts.images[0]},(t,fr)=>ui(t.replace("Modell","Bildmodell"),fr),"Sieht sich das Bild an …");
+      /* free the image model's memory before the language model starts */if(AW&&!Object.keys(aiJobs).length){AW.terminate();AW=null}
+      const last=msgs[msgs.length-1];last.content=`Aufgabe zu einem Bild: ${last.content}\n\nDu siehst das Bild nicht selbst. Ein Bildmodell hat es so beschrieben (auf Englisch):\n"""\n${d.text}\n"""\n\nWichtig: Schreibe deine Antwort auf Deutsch. Nur Bild- oder Video-Prompts selbst schreibst du auf Englisch, wenn die Aufgabe das verlangt. Erfinde nichts, was nicht in der Beschreibung steht.`}
+    let sys="Du bist ein hilfreicher, genauer Assistent.";
+    const cut=msgs[0].role==="user"?msgs[0].content.indexOf("\n\n---\n\n"):-1;
+    if(cut>0){sys=msgs[0].content.slice(0,cut);msgs[0]={role:"user",content:msgs[0].content.slice(cut+7)}}
+    sys+=" Antworte auf Deutsch, außer die Aufgabe verlangt ausdrücklich eine andere Sprache. Beantworte die Frage direkt und hilfreich.";
+    const r=await aiRun("llm",{messages:[{role:"system",content:sys},...msgs],max:opts.max||900},(t,fr)=>ui(t.replace("Modell","Sprachmodell"),fr),null,{signal:opts.signal,tok:t=>say(t)});
+    return{text:r.text,truncated:!!r.truncated}};
+  f.limits=async()=>({images:true});return f}
+if(!LOCAL){for(const n of ["sample","tts","dictation","downloads"]){window.claude.use(n).then(x=>{cap[n]=x||null;if(x&&n==="dictation")dictWire(x);if(x&&n==="tts")ttsWire(x);capUI()},()=>{cap[n]=null;capUI()})}}
+else{cap.sample=localSample();cap.tts=localTTS();cap.dictation=localDictation();cap.downloads=localDownloads();
+  if(cap.dictation)dictWire(cap.dictation);if(cap.tts)ttsWire(cap.tts);localUI()}
+
+const VIEWS=["bibliothek","werkstatt","prompts","workflows","ersparnis","daten"];
+function route(){const h=location.hash.slice(1),v=VIEWS.includes(h)?h:"bibliothek";VIEWS.forEach(x=>$("v-"+x).classList.toggle("on",x===v));document.querySelectorAll("#nav a").forEach(a=>{if(a.getAttribute("href")==="#"+v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});if(v==="prompts")pFields();if(v==="daten")dOut();if(v==="werkstatt"){wsTabs();if(wsCur==="3d")d3init()}}
+document.querySelectorAll('input[type=file]:not(#mFile)').forEach(inp=>{let lab=inp.closest("label");if(!lab){lab=document.createElement("label");lab.className="fpick-wrap";inp.before(lab);lab.appendChild(inp)}
+  const ui=document.createElement("span");ui.className="fpick";ui.innerHTML='<span class="btn">Datei wählen</span><span class="fname">Keine Datei gewählt</span>';inp.classList.add("vh");inp.after(ui);
+  inp.addEventListener("change",()=>{if(inp.files.length)ui.lastChild.textContent=inp.files.length>1?inp.files.length+" Dateien":inp.files[0].name})});
+function all(){lib();pFields();pList();wfs();subs();dOut();wsTabs();cHint();cRender();capUI();mRender()}
+mInit();
+window.addEventListener("hashchange",route);
+all();route();
+}
+</script>
+</body>
+</html>
