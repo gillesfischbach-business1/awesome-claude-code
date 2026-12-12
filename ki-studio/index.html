@@ -789,8 +789,8 @@ $("mClear").addEventListener("click",async()=>{for(const k in MB)delete MB[k];tr
 document.addEventListener("click",e=>{const a=e.target.closest("[data-goto]");if(a){e.preventDefault();wsOpen(a.dataset.goto);if(location.hash!=="#werkstatt")location.hash="werkstatt";scrollTo(0,0)}});
 
 /* ---------- Open-Source-KI im Browser (Web Worker) ---------- */
-let AW=null,aiSeq=0;const aiJobs={};
-function aiWorker(){if(AW)return AW;AW=new Worker("ai-worker.js",{type:"module"});
+let AW=null,AWk=new Set(),aiSeq=0;const aiJobs={};
+function aiWorker(){if(AW)return AW;AW=new Worker("ai-worker.js",{type:"module"});AWk=new Set();
   AW.onmessage=e=>{const m=e.data,j=aiJobs[m.id];if(!j)return;
     if(m.type==="progress"){j.files[m.file]=[m.loaded,m.total];let l=0,t=0;for(const k in j.files){l+=j.files[k][0];t+=j.files[k][1]}j.ui(`Modell wird geladen: ${(l/1e6).toFixed(1).replace(".",",")} von ${(t/1e6).toFixed(1).replace(".",",")} MB`,t?l/t:null)}
     else if(m.type==="status")j.ui(j.label||m.text,null);
@@ -808,7 +808,10 @@ function aiRun(kind,payload,ui,label,ext){ext=ext||{};
   if(LOCAL){payload.remote=true;if(kind==="asr")payload.model=S.mAsr||"base";if(kind==="llm")payload.size=S.mLlm||"large";return aiPost(kind,payload,ui,label,ext)}
   const miss=NEED[kind].filter(k=>!MB[k]);if(miss.length)return Promise.reject(new Error("Zuerst einmalig das Modell einrichten: "+miss.map(k=>MODELS.find(m=>m.k===k).n).join(", ")+". Klicke auf „Modelle einrichten“."));
   payload.files=Object.fromEntries(NEED[kind].map(k=>[k,MB[k]]));return aiPost(kind,payload,ui,label,ext)}
-function aiPost(kind,payload,ui,label,ext){return new Promise((ok,no)=>{let w;try{w=aiWorker()}catch(e){no(new Error("Dein Browser kann hier keine KI-Prozesse starten."));return}
+function aiPost(kind,payload,ui,label,ext){
+  /* the language model needs most of the memory: start it in a fresh engine if other models are loaded and nothing is running */
+  if(kind==="llm"&&AW&&!Object.keys(aiJobs).length&&[...AWk].some(k=>k!=="llm")){AW.terminate();AW=null}
+  return new Promise((ok,no)=>{let w;try{w=aiWorker()}catch(e){no(new Error("Dein Browser kann hier keine KI-Prozesse starten."));return}
   const id=++aiSeq;aiJobs[id]={ok,no,ui,label,files:{},tok:ext.tok,retried:!!ext.retried,again:payload.audio?null:()=>aiPost(kind,payload,ui,label,Object.assign({},ext,{retried:true})).then(ok,no)};ui("Startet …",null);
   if(ext.signal){const stop=()=>{if(!aiJobs[id])return;w.postMessage({kind:"abort"});
       /* while it computes, the engine cannot read messages: if it does not stop by itself, end it and keep the text so far */
@@ -816,7 +819,7 @@ function aiPost(kind,payload,ui,label,ext){return new Promise((ok,no)=>{let w;tr
         const rest=Object.keys(aiJobs).map(k=>[k,aiJobs[k]]);for(const [k] of rest)delete aiJobs[k];for(const [,o] of rest)o.again?o.again():o.no(new Error("Bitte noch einmal versuchen."));
         ok({text:j.partial||"",truncated:false,stopped:true})},1200)};
     if(ext.signal.aborted)stop();else ext.signal.addEventListener("abort",stop,{once:true})}
-  w.postMessage(Object.assign({id,kind},payload),payload.audio?[payload.audio.buffer]:[])})}
+  AWk.add(kind);w.postMessage(Object.assign({id,kind},payload),payload.audio?[payload.audio.buffer]:[])})}
 const mkUI=(pb,msg)=>(text,frac)=>{msg.textContent=text;if(frac==null){pb.hidden=true}else{pb.hidden=false;pb.firstElementChild.style.width=Math.round(frac*100)+"%"}};
 const toBlob=(c,type,q)=>new Promise(ok=>c.toBlob(ok,type||"image/png",q));
 function plainToCanvas(r){const c=document.createElement("canvas");c.width=r.width;c.height=r.height;const x=c.getContext("2d"),id=x.createImageData(r.width,r.height),d=id.data,ch=r.channels;
